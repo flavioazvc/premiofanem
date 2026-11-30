@@ -72,6 +72,9 @@ const state = {
   selectedByCategory: {},
   pendingCandidateId: '',
   notice: '',
+  adminGateOpen: false,
+  adminPassword: '',
+  adminNotice: '',
 };
 
 const adminResults = [
@@ -99,8 +102,8 @@ function escapeHtml(value = '') {
     .replaceAll("'", '&#039;');
 }
 
-function logoMarkup(extraClass = '') {
-  return `<img class="brand-logo ${extraClass}" src="assets/visual/logo.png" alt="Troféu Fanem — Gente que faz" />`;
+function logoMarkup(extraClass = '', asset = 'logo.png') {
+  return `<img class="brand-logo ${extraClass}" src="assets/visual/${asset}" alt="Troféu Fanem — Gente que faz" />`;
 }
 
 function selectMarkup({ id, label, value, options, disabled = false, placeholder = '', className = '' }) {
@@ -133,12 +136,31 @@ function renderHome() {
   return `<section class="screen home-screen">
     ${backgroundWave()}
     <div class="home-inner">
-      ${logoMarkup('home-logo')}
+      <button class="logo-trigger" data-action="admin-logo" aria-label="Logo do Prêmio Fanem">${logoMarkup('home-logo', 'logo1.png')}</button>
       <h1>Vote agora nos colaboradores!</h1>
       <p class="home-lead">Selecione os melhores colaboradores para 5 categorias distintas até o dia <strong>11/11.</strong></p>
       <button class="button button-primary home-cta" data-action="start">VOTE AGORA</button>
     </div>
+    ${state.adminGateOpen ? renderAdminGate() : ''}
   </section>`;
+}
+
+function renderAdminGate() {
+  return `<div class="modal-layer admin-gate-layer">
+    <div class="screen-scrim"></div>
+    <div class="modal admin-login-modal" role="dialog" aria-modal="true" aria-labelledby="admin-gate-title">
+      <div class="modal-kicker">ÁREA RESTRITA</div>
+      <h2 id="admin-gate-title">Acesso do administrador</h2>
+      <p>Insira a senha para visualizar os dados da premiação.</p>
+      <label class="admin-password-field" for="admin-password">Senha</label>
+      <input id="admin-password" class="admin-password-input" data-field="adminPassword" type="password" inputmode="numeric" autocomplete="off" value="${escapeHtml(state.adminPassword)}" autofocus />
+      ${state.adminNotice ? `<p class="form-notice" role="alert">${escapeHtml(state.adminNotice)}</p>` : ''}
+      <div class="modal-actions">
+        <button class="button button-muted" data-action="close-admin-gate">VOLTAR</button>
+        <button class="button button-primary" data-action="confirm-admin">ENTRAR</button>
+      </div>
+    </div>
+  </div>`;
 }
 
 function renderLogin() {
@@ -266,7 +288,7 @@ function renderConfirmation() {
   return `<section class="screen confirmation-screen">
     ${backgroundWave()}
     <div class="confirmation-inner">
-      ${logoMarkup('confirmation-logo')}
+      ${logoMarkup('confirmation-logo', 'logo1.png')}
       <h1>Muito obrigado<br />e boa sorte!</h1>
       <p>Aguarde os resultados serem anunciados no dia 21/11!</p>
     </div>
@@ -320,6 +342,9 @@ function resetState() {
   state.selectedByCategory = {};
   state.pendingCandidateId = '';
   state.notice = '';
+  state.adminGateOpen = false;
+  state.adminPassword = '';
+  state.adminNotice = '';
 }
 
 app.addEventListener('change', (event) => {
@@ -342,10 +367,49 @@ app.addEventListener('change', (event) => {
   }
 });
 
+app.addEventListener('input', (event) => {
+  if (event.target.dataset.field === 'adminPassword') {
+    state.adminPassword = event.target.value;
+    state.adminNotice = '';
+  }
+});
+
 app.addEventListener('click', (event) => {
   const actionTarget = event.target.closest('[data-action]');
   if (!actionTarget) return;
   const action = actionTarget.dataset.action;
+
+  if (action === 'admin-logo') {
+    state.logoClickCount = (state.logoClickCount || 0) + 1;
+    clearTimeout(state.logoClickTimer);
+    state.logoClickTimer = setTimeout(() => { state.logoClickCount = 0; }, 900);
+    if (state.logoClickCount === 3) {
+      state.logoClickCount = 0;
+      state.adminGateOpen = true;
+      state.adminPassword = '';
+      state.adminNotice = '';
+      render();
+    }
+  }
+  if (action === 'close-admin-gate') {
+    state.adminGateOpen = false;
+    state.adminPassword = '';
+    state.adminNotice = '';
+    render();
+  }
+  if (action === 'confirm-admin') {
+    if (state.adminPassword !== '123456') {
+      state.adminNotice = 'Senha incorreta.';
+      render();
+      return;
+    }
+    state.adminGateOpen = false;
+    state.adminPassword = '';
+    state.adminNotice = '';
+    state.screen = 'admin';
+    window.location.hash = 'admin';
+    render();
+  }
 
   if (action === 'start') {
     state.screen = 'login';
