@@ -29,36 +29,36 @@ const categories = [
 ];
 
 const employees = [
-  { id: 'ana-mendes', name: 'Ana Clara Mendes', department: 'Recursos Humanos', photo: 'https://randomuser.me/api/portraits/women/44.jpg' },
-  { id: 'bruno-costa', name: 'Bruno Henrique Costa', department: 'Recursos Humanos', photo: 'https://randomuser.me/api/portraits/men/32.jpg' },
-  { id: 'camila-ferreira', name: 'Camila Ferreira', department: 'Recursos Humanos', photo: 'https://randomuser.me/api/portraits/women/68.jpg' },
-  { id: 'janet-constante', name: 'Janet Janice Azevedo Constante', department: 'Recursos Humanos', photo: 'https://randomuser.me/api/portraits/women/65.jpg' },
-  { id: 'marcos-lima', name: 'Marcos Vinícius Lima', department: 'Recursos Humanos', photo: 'https://randomuser.me/api/portraits/men/75.jpg' },
-  { id: 'eduardo-nunes', name: 'Eduardo Nunes', department: 'Engenharia', photo: 'https://randomuser.me/api/portraits/men/36.jpg' },
-  { id: 'felipe-rocha', name: 'Felipe Augusto Rocha', department: 'Engenharia', photo: 'https://randomuser.me/api/portraits/men/52.jpg' },
-  { id: 'gabriela-martins', name: 'Gabriela Martins', department: 'Engenharia', photo: 'https://randomuser.me/api/portraits/women/21.jpg' },
-  { id: 'heitor-silva', name: 'Heitor Silva', department: 'Engenharia', photo: 'https://randomuser.me/api/portraits/men/46.jpg' },
-  { id: 'isabela-duarte', name: 'Isabela Duarte', department: 'Engenharia', photo: 'https://randomuser.me/api/portraits/women/26.jpg' },
-  { id: 'joao-ramos', name: 'João Pedro Ramos', department: 'Produção', photo: 'https://randomuser.me/api/portraits/men/18.jpg' },
-  { id: 'larissa-alves', name: 'Larissa Alves', department: 'Produção', photo: 'https://randomuser.me/api/portraits/women/48.jpg' },
-  { id: 'miguel-santos', name: 'Miguel Santos', department: 'Produção', photo: 'https://randomuser.me/api/portraits/men/71.jpg' },
-  { id: 'natalia-oliveira', name: 'Natália Oliveira', department: 'Produção', photo: 'https://randomuser.me/api/portraits/women/17.jpg' },
-  { id: 'otavio-pereira', name: 'Otávio Pereira', department: 'Produção', photo: 'https://randomuser.me/api/portraits/men/14.jpg' },
-  { id: 'beatriz-gomes', name: 'Beatriz Gomes', department: 'Qualidade', photo: 'https://randomuser.me/api/portraits/women/12.jpg' },
-  { id: 'carlos-souza', name: 'Carlos Eduardo Souza', department: 'Qualidade', photo: 'https://randomuser.me/api/portraits/men/64.jpg' },
-  { id: 'daniela-freitas', name: 'Daniela Freitas', department: 'Qualidade', photo: 'https://randomuser.me/api/portraits/women/33.jpg' },
-  { id: 'rafael-lima', name: 'Rafael Lima', department: 'Qualidade', photo: 'https://randomuser.me/api/portraits/men/61.jpg' },
-  { id: 'sofia-cardoso', name: 'Sofia Cardoso', department: 'Qualidade', photo: 'https://randomuser.me/api/portraits/women/75.jpg' },
-  { id: 'alice-monteiro', name: 'Alice Monteiro', department: 'Financeiro', photo: 'https://randomuser.me/api/portraits/women/49.jpg' },
-  { id: 'gustavo-ribeiro', name: 'Gustavo Ribeiro', department: 'Financeiro', photo: 'https://randomuser.me/api/portraits/men/57.jpg' },
-  { id: 'helena-castro', name: 'Helena Castro', department: 'Financeiro', photo: 'https://randomuser.me/api/portraits/women/37.jpg' },
-  { id: 'lucas-almeida', name: 'Lucas Almeida', department: 'Financeiro', photo: 'https://randomuser.me/api/portraits/men/67.jpg' },
-  { id: 'marina-lopes', name: 'Marina Lopes', department: 'Financeiro', photo: 'https://randomuser.me/api/portraits/women/50.jpg' },
-  { id: 'andre-carvalho', name: 'André Carvalho', department: 'Comercial', photo: 'https://randomuser.me/api/portraits/men/23.jpg' },
-  { id: 'bianca-reis', name: 'Bianca Reis', department: 'Comercial', photo: 'https://randomuser.me/api/portraits/women/30.jpg' },
-  { id: 'diego-freire', name: 'Diego Freire', department: 'Comercial', photo: 'https://randomuser.me/api/portraits/men/31.jpg' },
-  { id: 'elisa-barros', name: 'Elisa Barros', department: 'Comercial', photo: 'https://randomuser.me/api/portraits/women/62.jpg' },
-  { id: 'thiago-araujo', name: 'Thiago Araújo', department: 'Comercial', photo: 'https://randomuser.me/api/portraits/men/41.jpg' },
+  { id: 'ana-mendes', name: 'Ana Clara Mendes', department: 'Recursos Humanos', photo: 'assets/demo/ana-mendes.jpg' },
+  { id: 'bruno-costa', name: 'Bruno Henrique Costa', department: 'Recursos Humanos', photo: 'assets/demo/bruno-costa.jpg' },
+  { id: 'camila-ferreira', name: 'Camila Ferreira', department: 'Recursos Humanos', photo: 'assets/demo/camila-ferreira.jpg' },
+  { id: 'janet-constante', name: 'Janet Janice Azevedo Constante', department: 'Recursos Humanos', photo: 'assets/demo/janet-constante.jpg' },
+  { id: 'marcos-lima', name: 'Marcos Vinícius Lima', department: 'Recursos Humanos', photo: 'assets/demo/marcos-lima.jpg' },
+  { id: 'eduardo-nunes', name: 'Eduardo Nunes', department: 'Engenharia', photo: 'assets/demo/eduardo-nunes.jpg' },
+  { id: 'felipe-rocha', name: 'Felipe Augusto Rocha', department: 'Engenharia', photo: 'assets/demo/felipe-rocha.jpg' },
+  { id: 'gabriela-martins', name: 'Gabriela Martins', department: 'Engenharia', photo: 'assets/demo/gabriela-martins.jpg' },
+  { id: 'heitor-silva', name: 'Heitor Silva', department: 'Engenharia', photo: 'assets/demo/heitor-silva.jpg' },
+  { id: 'isabela-duarte', name: 'Isabela Duarte', department: 'Engenharia', photo: 'assets/demo/isabela-duarte.jpg' },
+  { id: 'joao-ramos', name: 'João Pedro Ramos', department: 'Produção', photo: 'assets/demo/joao-ramos.jpg' },
+  { id: 'larissa-alves', name: 'Larissa Alves', department: 'Produção', photo: 'assets/demo/larissa-alves.jpg' },
+  { id: 'miguel-santos', name: 'Miguel Santos', department: 'Produção', photo: 'assets/demo/miguel-santos.jpg' },
+  { id: 'natalia-oliveira', name: 'Natália Oliveira', department: 'Produção', photo: 'assets/demo/natalia-oliveira.jpg' },
+  { id: 'otavio-pereira', name: 'Otávio Pereira', department: 'Produção', photo: 'assets/demo/otavio-pereira.jpg' },
+  { id: 'beatriz-gomes', name: 'Beatriz Gomes', department: 'Qualidade', photo: 'assets/demo/beatriz-gomes.jpg' },
+  { id: 'carlos-souza', name: 'Carlos Eduardo Souza', department: 'Qualidade', photo: 'assets/demo/carlos-souza.jpg' },
+  { id: 'daniela-freitas', name: 'Daniela Freitas', department: 'Qualidade', photo: 'assets/demo/daniela-freitas.jpg' },
+  { id: 'rafael-lima', name: 'Rafael Lima', department: 'Qualidade', photo: 'assets/demo/rafael-lima.jpg' },
+  { id: 'sofia-cardoso', name: 'Sofia Cardoso', department: 'Qualidade', photo: 'assets/demo/sofia-cardoso.jpg' },
+  { id: 'alice-monteiro', name: 'Alice Monteiro', department: 'Financeiro', photo: 'assets/demo/alice-monteiro.jpg' },
+  { id: 'gustavo-ribeiro', name: 'Gustavo Ribeiro', department: 'Financeiro', photo: 'assets/demo/gustavo-ribeiro.jpg' },
+  { id: 'helena-castro', name: 'Helena Castro', department: 'Financeiro', photo: 'assets/demo/helena-castro.jpg' },
+  { id: 'lucas-almeida', name: 'Lucas Almeida', department: 'Financeiro', photo: 'assets/demo/lucas-almeida.jpg' },
+  { id: 'marina-lopes', name: 'Marina Lopes', department: 'Financeiro', photo: 'assets/demo/marina-lopes.jpg' },
+  { id: 'andre-carvalho', name: 'André Carvalho', department: 'Comercial', photo: 'assets/demo/andre-carvalho.jpg' },
+  { id: 'bianca-reis', name: 'Bianca Reis', department: 'Comercial', photo: 'assets/demo/bianca-reis.jpg' },
+  { id: 'diego-freire', name: 'Diego Freire', department: 'Comercial', photo: 'assets/demo/diego-freire.jpg' },
+  { id: 'elisa-barros', name: 'Elisa Barros', department: 'Comercial', photo: 'assets/demo/elisa-barros.jpg' },
+  { id: 'thiago-araujo', name: 'Thiago Araújo', department: 'Comercial', photo: 'assets/demo/thiago-araujo.jpg' },
 ];
 
 const departments = [...new Set(employees.map((person) => person.department))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
@@ -103,7 +103,7 @@ function logoMarkup(extraClass = '') {
   return `<img class="brand-logo ${extraClass}" src="assets/visual/logo.png" alt="Troféu Fanem — Gente que faz" />`;
 }
 
-function selectMarkup({ id, label, value, options, disabled = false, placeholder = 'Selecione', className = '' }) {
+function selectMarkup({ id, label, value, options, disabled = false, placeholder = '', className = '' }) {
   const optionMarkup = options.map((option) => {
     const item = typeof option === 'string' ? { value: option, label: option } : option;
     return `<option value="${escapeHtml(item.value)}" ${item.value === value ? 'selected' : ''}>${escapeHtml(item.label)}</option>`;
@@ -134,15 +134,10 @@ function renderHome() {
     ${backgroundWave()}
     <div class="home-inner">
       ${logoMarkup('home-logo')}
-      <p class="eyebrow">1º TROFÉU</p>
       <h1>Vote agora nos colaboradores!</h1>
       <p class="home-lead">Selecione os melhores colaboradores para 5 categorias distintas até o dia <strong>11/11.</strong></p>
       <button class="button button-primary home-cta" data-action="start">VOTE AGORA</button>
     </div>
-    <footer class="home-footer">
-      <button class="text-button" data-action="admin">Painel administrativo (demo)</button>
-      <span>Prêmio Fanem · “Gente que faz”</span>
-    </footer>
   </section>`;
 }
 
@@ -154,17 +149,16 @@ function renderLogin() {
 
   return `<section class="screen modal-screen">
     ${renderHome()}
-    <div class="screen-scrim"></div>
-    <div class="modal login-modal" role="dialog" aria-modal="true" aria-labelledby="login-title">
-      <div class="modal-kicker">VOTAÇÃO INTERNA</div>
+    <div class="modal-layer">
+      <div class="screen-scrim"></div>
+      <div class="modal login-modal" role="dialog" aria-modal="true" aria-labelledby="login-title">
       <h2 id="login-title">Precisamos saber quem você é</h2>
-      <p class="modal-intro">Sua identidade serve apenas para registrar a participação. Os votos são contabilizados de forma anônima.</p>
       ${selectMarkup({ id: 'department', label: 'Departamento:', value: state.selectedDepartment, options: departments })}
-      ${selectMarkup({ id: 'voter', label: 'Nome:', value: state.voterId, options: voterOptions, disabled: !state.selectedDepartment, placeholder: state.selectedDepartment ? 'Selecione seu nome' : 'Selecione o departamento primeiro' })}
+      ${selectMarkup({ id: 'voter', label: 'Nome:', value: state.voterId, options: voterOptions, disabled: !state.selectedDepartment })}
       ${state.notice ? `<p class="form-notice" role="alert">${escapeHtml(state.notice)}</p>` : ''}
       <div class="modal-actions">
-        <button class="button button-muted" data-action="cancel-login">VOLTAR</button>
         <button class="button button-primary" data-action="confirm-login" ${state.voterId ? '' : 'disabled'}>CONFIRMAR</button>
+      </div>
       </div>
     </div>
   </section>`;
@@ -173,7 +167,7 @@ function renderLogin() {
 function renderCategory() {
   const category = categories[state.categoryIndex];
   const voter = getVoter();
-  const department = state.categoryDepartment || voter?.department || departments[0];
+  const department = state.categoryDepartment;
   const candidates = employees
     .filter((person) => person.department === department)
     .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
@@ -187,7 +181,6 @@ function renderCategory() {
     </header>
     <main class="category-content">
       <div class="category-heading">
-        <div class="category-index">0${state.categoryIndex + 1} / 05</div>
         <h1>${escapeHtml(category.title)}</h1>
         <p>${escapeHtml(category.description)}</p>
       </div>
@@ -195,10 +188,10 @@ function renderCategory() {
         <div>
           <span class="toolbar-label">Selecione o departamento e vote:</span>
           <select class="department-select" data-field="categoryDepartment" aria-label="Departamento dos nomeados">
+            <option value=""></option>
             ${departments.map((item) => `<option value="${escapeHtml(item)}" ${item === department ? 'selected' : ''}>${escapeHtml(item)}</option>`).join('')}
           </select>
         </div>
-        <span class="candidate-count">${candidates.length} nomeados</span>
       </div>
       <div class="candidate-grid" role="list">
         ${candidates.map((person) => {
@@ -207,13 +200,11 @@ function renderCategory() {
           return `<button class="candidate-card ${isSelected ? 'selected' : ''} ${isSelf ? 'self-card' : ''}" data-action="select-candidate" data-id="${person.id}" ${isSelf ? 'disabled' : ''} role="listitem">
             <span class="candidate-photo-wrap"><img src="${person.photo}" alt="Foto de ${escapeHtml(person.name)}" loading="lazy" /><span class="candidate-check">✓</span></span>
             <span class="candidate-name">${escapeHtml(person.name)}</span>
-            ${isSelf ? '<span class="self-label">VOCÊ</span>' : ''}
           </button>`;
         }).join('')}
       </div>
       ${state.notice ? `<p class="screen-notice" role="alert">${escapeHtml(state.notice)}</p>` : ''}
     </main>
-    <div class="category-footer"><span>Escolha uma pessoa para continuar</span><span class="footer-line"></span></div>
     ${pendingCandidate ? renderCandidateModal(category, pendingCandidate, voter) : ''}
   </section>`;
 }
@@ -229,7 +220,6 @@ function renderCandidateModal(category, candidate, voter) {
         <p class="choice-prefix">é de</p>
         <p class="chosen-name">${escapeHtml(candidate.name)}</p>
         <p class="chosen-department">${escapeHtml(candidate.department)}</p>
-        <p class="modal-voter-note">Você está votando como <strong>${escapeHtml(voter?.name || '')}</strong>.</p>
         <div class="modal-actions modal-actions-wide">
           <button class="button button-dark" data-action="confirm-candidate">CONFIRMAR</button>
           <button class="button button-light" data-action="cancel-candidate">VOLTAR</button>
@@ -244,19 +234,17 @@ function renderReview() {
   return `<section class="screen category-screen review-screen">
     <header class="app-header">
       ${logoMarkup('compact-logo')}
-      <div class="review-badge">REVISÃO</div>
     </header>
     <main class="review-content">
       <div class="category-heading review-heading">
-        <div class="category-index">ÚLTIMA ETAPA</div>
-        <h1>Revise seus votos</h1>
-        <p>Verifique as suas escolhas para cada categoria antes de confirmar.</p>
+        <h1>REvisão</h1>
+        <p>Verifique os seus votos para cada categoria.</p>
       </div>
       <div class="review-grid">
         ${categories.map((category, index) => {
           const candidate = getCandidate(state.selectedByCategory[category.id]);
           return `<article class="review-card">
-            <div class="review-card-title"><span>0${index + 1}</span><h2>${escapeHtml(category.title)}</h2></div>
+            <div class="review-card-title"><h2>${escapeHtml(category.title)}</h2></div>
             <div class="review-card-body">
               <img src="${candidate?.photo || ''}" alt="Foto de ${escapeHtml(candidate?.name || '')}" />
               <div><strong>${escapeHtml(candidate?.name || '')}</strong><span>${escapeHtml(candidate?.department || '')}</span></div>
@@ -266,10 +254,9 @@ function renderReview() {
         }).join('')}
       </div>
       <div class="review-actions">
-        <button class="button button-muted" data-action="restart">REINICIAR</button>
-        <button class="button button-primary" data-action="finish-vote">CONFIRMAR VOTAÇÃO</button>
+        <button class="button button-muted" data-action="restart">reiniciar</button>
+        <button class="button button-primary" data-action="finish-vote">CONFIRMAR</button>
       </div>
-      <p class="privacy-note">Depois da confirmação, suas escolhas não poderão ser alteradas.</p>
     </main>
   </section>`;
 }
@@ -279,11 +266,8 @@ function renderConfirmation() {
     ${backgroundWave()}
     <div class="confirmation-inner">
       ${logoMarkup('confirmation-logo')}
-      <div class="confirmation-mark">✓</div>
-      <p class="eyebrow">VOTAÇÃO CONCLUÍDA</p>
       <h1>Muito obrigado<br />e boa sorte!</h1>
-      <p>Aguarde os resultados serem anunciados no dia <strong>21/11.</strong></p>
-      <button class="button button-light" data-action="restart">VOLTAR AO INÍCIO</button>
+      <p>Aguarde os resultados serem anunciados no dia 21/11!</p>
     </div>
   </section>`;
 }
@@ -377,7 +361,7 @@ app.addEventListener('click', (event) => {
       render();
       return;
     }
-    state.categoryDepartment = state.selectedDepartment;
+    state.categoryDepartment = '';
     state.categoryIndex = 0;
     state.selectedByCategory = {};
     state.pendingCandidateId = '';
@@ -406,7 +390,7 @@ app.addEventListener('click', (event) => {
       window.location.hash = 'revisao';
     } else {
       state.categoryIndex += 1;
-      state.categoryDepartment = state.selectedDepartment;
+      state.categoryDepartment = '';
     }
     render();
   }

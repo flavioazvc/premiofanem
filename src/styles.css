@@ -17,7 +17,7 @@
 
 * { box-sizing: border-box; }
 html { min-width: 320px; background: var(--navy); scroll-behavior: smooth; }
-body { margin: 0; min-width: 320px; min-height: 100vh; background: var(--navy); color: var(--cream); font-family: 'Aovel', 'Trebuchet MS', sans-serif; -webkit-font-smoothing: antialiased; }
+body { margin: 0; min-width: 320px; min-height: 100vh; background: var(--navy); color: var(--cream); font-family: 'Antipasto', 'Trebuchet MS', sans-serif; -webkit-font-smoothing: antialiased; }
 button, select { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
@@ -30,10 +30,10 @@ button:focus-visible, select:focus-visible { outline: 3px solid #f5d27f; outline
 .home-logo { width: min(580px, 64vw); margin: 0 auto 54px; }
 .eyebrow { color: var(--gold-soft); font-family: 'Ace Sans', sans-serif; font-size: .79rem; letter-spacing: .18em; text-transform: uppercase; }
 .home-inner > .eyebrow { margin: 0 0 13px; }
-.home-inner h1, .confirmation-inner h1 { max-width: 850px; margin: 0; color: var(--gold-soft); font-family: 'Aliment', sans-serif; font-size: clamp(2.5rem, 5vw, 4.1rem); font-weight: 300; letter-spacing: -.05em; line-height: .98; }
-.home-lead { margin: 18px 0 52px; color: var(--gold-soft); font-family: 'Aliment', sans-serif; font-size: clamp(1.13rem, 2vw, 1.55rem); line-height: 1.2; }
+.home-inner h1, .confirmation-inner h1 { max-width: 850px; margin: 0; color: var(--gold-soft); font-family: 'Antipasto', sans-serif; font-size: clamp(2.5rem, 5vw, 4.1rem); font-weight: 400; letter-spacing: -.05em; line-height: .98; }
+.home-lead { margin: 18px 0 52px; color: var(--gold-soft); font-family: 'Aovel', sans-serif; font-size: clamp(1.13rem, 2vw, 1.55rem); line-height: 1.2; }
 .home-lead strong, .confirmation-inner strong { font-family: 'Antipasto', sans-serif; font-weight: 400; }
-.button { min-height: 58px; border: 0; padding: 15px 36px; border-radius: 2px; font-family: 'Ace Sans', sans-serif; font-size: .92rem; font-weight: 400; letter-spacing: .04em; transition: transform .18s ease, box-shadow .18s ease, background .18s ease, opacity .18s ease; }
+.button { min-height: 58px; border: 0; padding: 15px 36px; border-radius: 2px; font-family: 'Aliment', sans-serif; font-size: .92rem; font-weight: 400; letter-spacing: .04em; transition: transform .18s ease, box-shadow .18s ease, background .18s ease, opacity .18s ease; }
 .button:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 10px 22px rgba(0, 0, 0, .2); }
 .button:active:not(:disabled) { transform: translateY(0); }
 .button:disabled { opacity: .42; }
@@ -57,11 +57,11 @@ button:focus-visible, select:focus-visible { outline: 3px solid #f5d27f; outline
 
 .modal-screen { min-height: 100svh; }
 .screen-scrim { position: absolute; inset: 0; z-index: 4; background: rgba(0, 12, 30, .77); backdrop-filter: blur(2px); }
-.modal-layer { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 24px; }
+.modal-layer { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 24px; }
 .modal { position: relative; z-index: 5; background: var(--blue); box-shadow: var(--shadow); }
 .login-modal { width: min(624px, calc(100% - 32px)); padding: 34px 38px 40px; border-radius: 29px; animation: modal-in .32s ease both; }
 .modal-kicker { margin-bottom: 9px; color: var(--gold-soft); font-family: 'Ace Sans', sans-serif; font-size: .7rem; letter-spacing: .18em; }
-.login-modal h2 { margin: 0 0 10px; font-family: 'Antipasto', sans-serif; font-size: clamp(1.7rem, 3vw, 2.1rem); font-weight: 400; line-height: 1; }
+.login-modal h2 { margin: 0 0 27px; font-family: 'Antipasto', sans-serif; font-size: clamp(1.7rem, 3vw, 2.1rem); font-weight: 400; line-height: 1; }
 .modal-intro { max-width: 500px; margin: 0 0 27px; color: var(--muted); font-family: 'Aliment', sans-serif; font-size: 1rem; line-height: 1.35; }
 .field { display: block; margin: 0 0 18px; }
 .field > span, .toolbar-label { display: block; margin-bottom: 10px; color: var(--cream); font-family: 'Antipasto', sans-serif; font-size: 1.25rem; }
@@ -80,8 +80,8 @@ button:focus-visible, select:focus-visible { outline: 3px solid #f5d27f; outline
 .category-screen::after { content: ''; position: absolute; right: -40px; bottom: 0; width: 11px; height: 200px; border-radius: 10px; background: var(--gold); }
 .category-content { position: relative; z-index: 2; width: min(100% - 96px, 1270px); margin: 34px auto 0; }
 .category-index { color: rgba(247, 244, 238, .48); font-family: 'Ace Sans', sans-serif; font-size: .75rem; letter-spacing: .18em; }
-.category-heading h1 { max-width: 1100px; margin: 8px 0 12px; color: var(--gold-soft); font-family: 'Ace Sans', sans-serif; font-size: clamp(2.5rem, 6vw, 4.35rem); font-weight: 400; letter-spacing: -.04em; line-height: .94; text-transform: uppercase; }
-.category-heading p { max-width: 1050px; margin: 0; color: var(--cream); font-family: 'Aliment', sans-serif; font-size: clamp(1.08rem, 2vw, 1.45rem); line-height: 1.18; }
+.category-heading h1 { max-width: 1100px; margin: 8px 0 12px; color: var(--gold-soft); font-family: 'Aliment', sans-serif; font-size: clamp(2.5rem, 6vw, 4.35rem); font-weight: 400; letter-spacing: -.04em; line-height: .94; text-transform: uppercase; }
+.category-heading p { max-width: 1050px; margin: 0; color: var(--cream); font-family: 'Antipasto', sans-serif; font-size: clamp(1.08rem, 2vw, 1.45rem); line-height: 1.18; }
 .category-toolbar { display: flex; align-items: end; justify-content: space-between; gap: 28px; margin: 24px 0 18px; }
 .category-toolbar > div { width: min(100%, 558px); }
 .department-select { max-width: 558px; font-size: 1.03rem; }
@@ -132,7 +132,7 @@ button:focus-visible, select:focus-visible { outline: 3px solid #f5d27f; outline
 .confirmation-logo { width: min(440px, 68vw); margin-bottom: 35px; }
 .confirmation-mark { display: grid; width: 62px; height: 62px; margin-bottom: 20px; place-items: center; border: 1px solid var(--gold); border-radius: 50%; color: var(--gold-soft); font-family: sans-serif; font-size: 2rem; }
 .confirmation-inner .eyebrow { margin: 0 0 14px; }
-.confirmation-inner p:not(.eyebrow) { margin: 19px 0 35px; color: var(--cream); font-family: 'Aliment', sans-serif; font-size: 1.3rem; }
+.confirmation-inner p:not(.eyebrow) { margin: 19px 0 35px; color: var(--cream); font-family: 'Antipasto', sans-serif; font-size: 1.3rem; }
 
 .admin-screen { background: #f2eee5; color: #171717; overflow-y: auto; }
 .admin-screen .app-header { align-items: center; }
