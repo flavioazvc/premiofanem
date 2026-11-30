@@ -200,6 +200,7 @@ function renderCategory() {
           return `<button class="candidate-card ${isSelected ? 'selected' : ''} ${isSelf ? 'self-card' : ''}" data-action="select-candidate" data-id="${person.id}" ${isSelf ? 'disabled' : ''} role="listitem">
             <span class="candidate-photo-wrap"><img src="${person.photo}" alt="Foto de ${escapeHtml(person.name)}" loading="lazy" /><span class="candidate-check">✓</span></span>
             <span class="candidate-name">${escapeHtml(person.name)}</span>
+            <span class="vote-overlay">VOTE</span>
           </button>`;
         }).join('')}
       </div>
