@@ -152,6 +152,12 @@ button:focus-visible, select:focus-visible { outline: 3px solid #f5d27f; outline
 .admin-content { width: min(100% - 96px, 1270px); margin: 38px auto 80px; }
 .demo-warning { margin-bottom: 22px; padding: 11px 15px; border-left: 4px solid var(--gold); color: #555; background: #fff; font-size: .84rem; }
 .demo-warning span { margin-right: 9px; color: var(--gold); font-family: 'Ace Sans', sans-serif; font-size: .72rem; letter-spacing: .08em; }
+.admin-connection { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; padding: 12px 15px; color: var(--navy); background: rgba(255, 255, 255, .72); border: 1px solid rgba(174, 134, 37, .2); }
+.admin-connection strong, .admin-connection small { display: block; }
+.admin-connection strong { font-family: 'Ace Sans', sans-serif; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; }
+.admin-connection small { margin-top: 3px; color: #777; font-size: .78rem; }
+.connection-dot { width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; background: #9b9b9b; }
+.connection-dot.online { background: #4d9a68; box-shadow: 0 0 0 4px rgba(77, 154, 104, .13); }
 .admin-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
 .admin-stats article, .admin-panel { background: #fff; box-shadow: 0 9px 27px rgba(9, 40, 82, .07); }
 .admin-stats article { padding: 21px 23px; }

@@ -1,3 +1,5 @@
+import { checkSupabaseConnection } from './supabase.js';
+
 const app = document.querySelector('#app');
 
 const categories = [
@@ -75,6 +77,7 @@ const state = {
   adminGateOpen: false,
   adminPassword: '',
   adminNotice: '',
+  supabaseStatus: 'Não verificado',
 };
 
 const adminResults = [
@@ -304,6 +307,7 @@ function renderAdmin() {
     </header>
     <main class="admin-content">
       <div class="demo-warning"><span>DEMO LOCAL</span> Resultados fictícios para validar o layout. A autenticação real e o Supabase entram na próxima etapa.</div>
+      <div class="admin-connection"><span class="connection-dot ${state.supabaseStatus === 'Conexão detectada' ? 'online' : ''}"></span><div><strong>Supabase</strong><small>${state.supabaseStatus} · dados de demonstração preservados</small></div></div>
       <div class="admin-stats">
         <article><span>Participação</span><strong>84%</strong><small>168 de 200 colaboradores</small></article>
         <article><span>Já votaram</span><strong>168</strong><small>Última atualização agora</small></article>
@@ -319,6 +323,14 @@ function renderAdmin() {
       </div>
     </main>
   </section>`;
+}
+
+async function refreshSupabaseStatus() {
+  state.supabaseStatus = 'Verificando conexão';
+  render();
+  const connected = await checkSupabaseConnection();
+  state.supabaseStatus = connected ? 'Conexão detectada' : 'Não foi possível conectar';
+  if (state.screen === 'admin') render();
 }
 
 function render() {
@@ -409,6 +421,7 @@ app.addEventListener('click', (event) => {
     state.screen = 'admin';
     window.location.hash = 'admin';
     render();
+    refreshSupabaseStatus();
   }
 
   if (action === 'start') {
@@ -487,6 +500,7 @@ window.addEventListener('hashchange', () => {
   if (window.location.hash === '#admin') {
     state.screen = 'admin';
     render();
+    refreshSupabaseStatus();
   }
 });
 
