@@ -1,4 +1,4 @@
-import { checkSupabaseConnection } from './supabase.js';
+import { checkSupabaseConnection, loadVotingData } from './supabase.js';
 
 const app = document.querySelector('#app');
 
@@ -30,40 +30,8 @@ const categories = [
   },
 ];
 
-const employees = [
-  { id: 'ana-mendes', name: 'Ana Clara Mendes', department: 'Recursos Humanos', photo: 'assets/demo/ana-mendes.jpg' },
-  { id: 'bruno-costa', name: 'Bruno Henrique Costa', department: 'Recursos Humanos', photo: 'assets/demo/bruno-costa.jpg' },
-  { id: 'camila-ferreira', name: 'Camila Ferreira', department: 'Recursos Humanos', photo: 'assets/demo/camila-ferreira.jpg' },
-  { id: 'janet-constante', name: 'Janet Janice Azevedo Constante', department: 'Recursos Humanos', photo: 'assets/demo/janet-constante.jpg' },
-  { id: 'marcos-lima', name: 'Marcos Vinícius Lima', department: 'Recursos Humanos', photo: 'assets/demo/marcos-lima.jpg' },
-  { id: 'eduardo-nunes', name: 'Eduardo Nunes', department: 'Engenharia', photo: 'assets/demo/eduardo-nunes.jpg' },
-  { id: 'felipe-rocha', name: 'Felipe Augusto Rocha', department: 'Engenharia', photo: 'assets/demo/felipe-rocha.jpg' },
-  { id: 'gabriela-martins', name: 'Gabriela Martins', department: 'Engenharia', photo: 'assets/demo/gabriela-martins.jpg' },
-  { id: 'heitor-silva', name: 'Heitor Silva', department: 'Engenharia', photo: 'assets/demo/heitor-silva.jpg' },
-  { id: 'isabela-duarte', name: 'Isabela Duarte', department: 'Engenharia', photo: 'assets/demo/isabela-duarte.jpg' },
-  { id: 'joao-ramos', name: 'João Pedro Ramos', department: 'Produção', photo: 'assets/demo/joao-ramos.jpg' },
-  { id: 'larissa-alves', name: 'Larissa Alves', department: 'Produção', photo: 'assets/demo/larissa-alves.jpg' },
-  { id: 'miguel-santos', name: 'Miguel Santos', department: 'Produção', photo: 'assets/demo/miguel-santos.jpg' },
-  { id: 'natalia-oliveira', name: 'Natália Oliveira', department: 'Produção', photo: 'assets/demo/natalia-oliveira.jpg' },
-  { id: 'otavio-pereira', name: 'Otávio Pereira', department: 'Produção', photo: 'assets/demo/otavio-pereira.jpg' },
-  { id: 'beatriz-gomes', name: 'Beatriz Gomes', department: 'Qualidade', photo: 'assets/demo/beatriz-gomes.jpg' },
-  { id: 'carlos-souza', name: 'Carlos Eduardo Souza', department: 'Qualidade', photo: 'assets/demo/carlos-souza.jpg' },
-  { id: 'daniela-freitas', name: 'Daniela Freitas', department: 'Qualidade', photo: 'assets/demo/daniela-freitas.jpg' },
-  { id: 'rafael-lima', name: 'Rafael Lima', department: 'Qualidade', photo: 'assets/demo/rafael-lima.jpg' },
-  { id: 'sofia-cardoso', name: 'Sofia Cardoso', department: 'Qualidade', photo: 'assets/demo/sofia-cardoso.jpg' },
-  { id: 'alice-monteiro', name: 'Alice Monteiro', department: 'Financeiro', photo: 'assets/demo/alice-monteiro.jpg' },
-  { id: 'gustavo-ribeiro', name: 'Gustavo Ribeiro', department: 'Financeiro', photo: 'assets/demo/gustavo-ribeiro.jpg' },
-  { id: 'helena-castro', name: 'Helena Castro', department: 'Financeiro', photo: 'assets/demo/helena-castro.jpg' },
-  { id: 'lucas-almeida', name: 'Lucas Almeida', department: 'Financeiro', photo: 'assets/demo/lucas-almeida.jpg' },
-  { id: 'marina-lopes', name: 'Marina Lopes', department: 'Financeiro', photo: 'assets/demo/marina-lopes.jpg' },
-  { id: 'andre-carvalho', name: 'André Carvalho', department: 'Comercial', photo: 'assets/demo/andre-carvalho.jpg' },
-  { id: 'bianca-reis', name: 'Bianca Reis', department: 'Comercial', photo: 'assets/demo/bianca-reis.jpg' },
-  { id: 'diego-freire', name: 'Diego Freire', department: 'Comercial', photo: 'assets/demo/diego-freire.jpg' },
-  { id: 'elisa-barros', name: 'Elisa Barros', department: 'Comercial', photo: 'assets/demo/elisa-barros.jpg' },
-  { id: 'thiago-araujo', name: 'Thiago Araújo', department: 'Comercial', photo: 'assets/demo/thiago-araujo.jpg' },
-];
-
-const departments = [...new Set(employees.map((person) => person.department))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+let employees = [];
+let departments = [];
 
 const state = {
   screen: 'home',
@@ -78,6 +46,7 @@ const state = {
   adminPassword: '',
   adminNotice: '',
   supabaseStatus: 'Não verificado',
+  dataStatus: 'carregando',
 };
 
 const adminResults = [
@@ -142,7 +111,9 @@ function renderHome() {
       <button class="logo-trigger" data-action="admin-logo" aria-label="Logo do Prêmio Fanem">${logoMarkup('home-logo', 'logo1.png')}</button>
       <h1>Vote agora nos colaboradores!</h1>
       <p class="home-lead">Selecione os melhores colaboradores para 5 categorias distintas até o dia <strong>11/11.</strong></p>
-      <button class="button button-primary home-cta" data-action="start">VOTE AGORA</button>
+      <button class="button button-primary home-cta" data-action="start" ${state.dataStatus === 'pronto' ? '' : 'disabled'}>${state.dataStatus === 'erro' ? 'TENTE NOVAMENTE' : 'VOTE AGORA'}</button>
+      ${state.dataStatus === 'carregando' ? '<p class="data-loading">Carregando colaboradores...</p>' : ''}
+      ${state.dataStatus === 'erro' ? '<p class="data-loading">Não foi possível carregar os colaboradores. Atualize a página.</p>' : ''}
     </div>
     ${state.adminGateOpen ? renderAdminGate() : ''}
   </section>`;
@@ -333,6 +304,19 @@ async function refreshSupabaseStatus() {
   if (state.screen === 'admin') render();
 }
 
+async function hydrateVotingData() {
+  try {
+    const data = await loadVotingData();
+    employees = data.employees;
+    departments = data.departments;
+    state.dataStatus = employees.length && departments.length ? 'pronto' : 'erro';
+  } catch (error) {
+    console.error('Falha ao carregar dados do Supabase:', error);
+    state.dataStatus = 'erro';
+  }
+  render();
+}
+
 function render() {
   const screen = state.screen === 'home' ? renderHome()
     : state.screen === 'login' ? renderLogin()
@@ -425,6 +409,7 @@ app.addEventListener('click', (event) => {
   }
 
   if (action === 'start') {
+    if (state.dataStatus !== 'pronto') return;
     state.screen = 'login';
     state.notice = '';
     render();
@@ -505,3 +490,4 @@ window.addEventListener('hashchange', () => {
 });
 
 render();
+hydrateVotingData();

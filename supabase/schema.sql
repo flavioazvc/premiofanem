@@ -63,6 +63,11 @@ alter table public.award_categories enable row level security;
 alter table public.voter_participation enable row level security;
 alter table public.anonymous_votes enable row level security;
 
+-- As policies definem quais linhas podem ser lidas; estes grants liberam o SELECT
+-- para o papel público usado pelo frontend, sem permitir gravações.
+grant usage on schema public to anon, authenticated;
+grant select on public.departments, public.employees, public.award_categories to anon, authenticated;
+
 drop policy if exists "public can read active departments" on public.departments;
 create policy "public can read active departments"
   on public.departments for select to anon, authenticated

@@ -44,6 +44,7 @@ button:focus-visible, select:focus-visible { outline: 3px solid #f5d27f; outline
 .button-light { background: var(--cream); color: #000; }
 .button-muted { background: rgba(247, 244, 238, .82); color: #555; }
 .home-cta { min-width: 320px; min-height: 90px; font-size: 1.65rem; }
+.data-loading { margin: 18px 0 0; color: var(--gold-soft); font-family: 'Antipasto', sans-serif; font-size: 1rem; }
 
 .background-wave { position: absolute; right: -9%; bottom: -14%; left: -9%; z-index: 1; height: 43%; opacity: .82; pointer-events: none; overflow: hidden; }
 .background-wave::before, .background-wave::after, .background-wave i { content: ''; position: absolute; display: block; width: 67%; height: 80%; border: 12px dotted rgba(174, 134, 37, .7); border-radius: 50%; filter: blur(.15px); transform: rotate(-7deg); }

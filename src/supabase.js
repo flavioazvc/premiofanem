@@ -18,4 +18,36 @@ export async function checkSupabaseConnection() {
   }
 }
 
+async function fetchTable(table, query) {
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, {
+    headers: { ...headers, Accept: 'application/json' },
+    cache: 'no-store',
+  });
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error(`${table}: ${response.status} ${detail}`);
+  }
+  return response.json();
+}
+
+export async function loadVotingData() {
+  const [departmentRows, employeeRows] = await Promise.all([
+    fetchTable('departments', 'select=id,name&active=eq.true&order=name.asc'),
+    fetchTable('employees', 'select=id,full_name,department_id,photo_url&active=eq.true&order=full_name.asc'),
+  ]);
+  const namesById = new Map(departmentRows.map((department) => [department.id, department.name]));
+  return {
+    departments: departmentRows.map((department) => department.name).sort((a, b) => a.localeCompare(b, 'pt-BR')),
+    employees: employeeRows
+      .map((employee) => ({
+        id: employee.id,
+        name: employee.full_name,
+        department: namesById.get(employee.department_id) || '',
+        photo: employee.photo_url || '',
+      }))
+      .filter((employee) => employee.department)
+      .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')),
+  };
+}
+
 export { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY };
