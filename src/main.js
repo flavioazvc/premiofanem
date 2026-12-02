@@ -115,6 +115,7 @@ function renderHome() {
       ${state.dataStatus === 'carregando' ? '<p class="data-loading">Carregando colaboradores...</p>' : ''}
       ${state.dataStatus === 'erro' ? '<p class="data-loading">Não foi possível carregar os colaboradores. Atualize a página.</p>' : ''}
     </div>
+    ${state.dataStatus === 'carregando' ? `<div class="loading-layer" role="status" aria-live="polite"><div class="loading-card"><span class="loading-spinner"></span><strong>Preparando a votação</strong><span>Carregando colaboradores e fotos...</span></div></div>` : ''}
     ${state.adminGateOpen ? renderAdminGate() : ''}
   </section>`;
 }
@@ -194,7 +195,7 @@ function renderCategory() {
           const isSelf = person.id === state.voterId;
           const isSelected = person.id === currentChoice;
           return `<button class="candidate-card ${isSelected ? 'selected' : ''} ${isSelf ? 'self-card' : ''}" data-action="select-candidate" data-id="${person.id}" ${isSelf ? 'disabled' : ''} role="listitem">
-            <span class="candidate-photo-wrap"><img src="${person.photo}" alt="Foto de ${escapeHtml(person.name)}" loading="lazy" /><span class="candidate-check">✓</span></span>
+            <span class="candidate-photo-wrap"><img src="${person.photo}" alt="Foto de ${escapeHtml(person.name)}" loading="eager" decoding="async" /><span class="candidate-check">✓</span></span>
             <span class="candidate-name">${escapeHtml(person.name)}</span>
             <span class="vote-overlay">VOTE</span>
           </button>`;
@@ -309,12 +310,31 @@ async function hydrateVotingData() {
     const data = await loadVotingData();
     employees = data.employees;
     departments = data.departments;
+    await preloadEmployeePhotos(employees);
     state.dataStatus = employees.length && departments.length ? 'pronto' : 'erro';
   } catch (error) {
     console.error('Falha ao carregar dados do Supabase:', error);
     state.dataStatus = 'erro';
   }
   render();
+}
+
+function preloadEmployeePhotos(people) {
+  const photoPromises = people
+    .map((person) => person.photo)
+    .filter(Boolean)
+    .map((source) => new Promise((resolve) => {
+      const image = new Image();
+      const finish = () => resolve();
+      image.onload = () => {
+        if (typeof image.decode === 'function') image.decode().catch(() => {}).finally(finish);
+        else finish();
+      };
+      image.onerror = finish;
+      image.src = source;
+      window.setTimeout(finish, 8000);
+    }));
+  return Promise.all(photoPromises);
 }
 
 function render() {
