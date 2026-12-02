@@ -47,6 +47,8 @@ const state = {
   adminNotice: '',
   supabaseStatus: 'Não verificado',
   dataStatus: 'carregando',
+  categoryLoading: false,
+  categoryLoadingToken: 0,
 };
 
 const adminResults = [
@@ -190,7 +192,7 @@ function renderCategory() {
           </select>
         </div>
       </div>
-      <div class="candidate-grid" role="list">
+      ${state.categoryLoading ? `<div class="candidate-loading" role="status" aria-live="polite"><span class="loading-spinner"></span><strong>Carregando colaboradores</strong><span>Preparando as fotos deste departamento...</span></div>` : `<div class="candidate-grid" role="list">
         ${candidates.map((person) => {
           const isSelf = person.id === state.voterId;
           const isSelected = person.id === currentChoice;
@@ -200,7 +202,7 @@ function renderCategory() {
             <span class="vote-overlay">VOTE</span>
           </button>`;
         }).join('')}
-      </div>
+      </div>`}
       ${state.notice ? `<p class="screen-notice" role="alert">${escapeHtml(state.notice)}</p>` : ''}
     </main>
     ${pendingCandidate ? renderCandidateModal(category, pendingCandidate, voter) : ''}
@@ -379,7 +381,17 @@ app.addEventListener('change', (event) => {
   if (field === 'categoryDepartment') {
     state.categoryDepartment = event.target.value;
     state.notice = '';
+    state.categoryLoading = Boolean(state.categoryDepartment);
+    const loadingToken = ++state.categoryLoadingToken;
     render();
+    if (state.categoryLoading) {
+      preloadEmployeePhotos(employees.filter((person) => person.department === state.categoryDepartment)).then(() => {
+        if (loadingToken === state.categoryLoadingToken) {
+          state.categoryLoading = false;
+          render();
+        }
+      });
+    }
   }
 });
 

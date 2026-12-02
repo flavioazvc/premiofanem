@@ -95,6 +95,9 @@ button:focus-visible, select:focus-visible { outline: 3px solid #f5d27f; outline
 .department-select { max-width: 558px; font-size: 1.03rem; }
 .candidate-count { padding-bottom: 13px; color: var(--muted); font-size: .87rem; }
 .candidate-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 13px; padding-bottom: 120px; }
+.candidate-loading { display: grid; justify-items: center; gap: 10px; min-height: 360px; margin-bottom: 120px; padding: 92px 24px; border: 1px solid rgba(196, 154, 58, .35); background: rgba(18, 64, 128, .55); text-align: center; }
+.candidate-loading strong { color: var(--gold-soft); font-family: 'Aliment', sans-serif; font-size: 1.45rem; font-weight: 400; }
+.candidate-loading > span:last-child { color: var(--muted); font-family: 'Antipasto', sans-serif; font-size: 1rem; }
 .candidate-card { position: relative; overflow: hidden; min-width: 0; padding: 0; border: 2px solid transparent; background: transparent; color: #000; text-align: left; transition: transform .2s ease, border-color .2s ease, opacity .2s ease; }
 .candidate-card:hover:not(:disabled) { transform: translateY(-6px); border-color: var(--gold); }
 .candidate-card.selected { border-color: var(--gold-soft); box-shadow: 0 0 0 2px var(--gold-soft); }
