@@ -67,6 +67,16 @@ function getCandidate(id) {
   return employees.find((person) => person.id === id);
 }
 
+function displayName(person) {
+  return person?.name === 'Jefferson Ferreira' ? 'Jefferson Ferreira' : (person?.name || '');
+}
+
+function personClass(person) {
+  if (displayName(person) === 'Mayron Osako') return ' person-mayron';
+  if (displayName(person) === 'Jefferson Ferreira') return ' person-jefferson';
+  return '';
+}
+
 function escapeHtml(value = '') {
   return String(value)
     .replaceAll('&', '&amp;')
@@ -144,7 +154,7 @@ function renderLogin() {
   const voterOptions = employees
     .filter((person) => person.department === state.selectedDepartment)
     .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
-    .map((person) => ({ value: person.id, label: person.name }));
+    .map((person) => ({ value: person.id, label: displayName(person) }));
 
   return `<section class="screen modal-screen">
     ${renderHome()}
@@ -160,6 +170,25 @@ function renderLogin() {
       </div>
       </div>
     </div>
+  </section>`;
+}
+
+function renderRules() {
+  return `<section class="screen rules-screen">
+    <header class="app-header">
+      ${logoMarkup('compact-logo')}
+    </header>
+    <main class="rules-content">
+      <span class="eyebrow">ANTES DE VOTAR</span>
+      <h1>Regras da votação</h1>
+      <p class="rules-intro">Leia com atenção antes de começar a escolher os nomeados.</p>
+      <div class="rules-list">
+        <article><b>01</b><span>É obrigatório votar nas 5 categorias.</span></article>
+        <article><b>02</b><span>É vetado votar em si mesmo.</span></article>
+        <article><b>03</b><span>É vetado votar no próprio departamento.</span></article>
+      </div>
+      <button class="button button-primary rules-cta" data-action="start-voting">COMEÇAR VOTAÇÃO</button>
+    </main>
   </section>`;
 }
 
@@ -195,10 +224,11 @@ function renderCategory() {
       ${state.categoryLoading ? `<div class="candidate-loading" role="status" aria-live="polite"><span class="loading-spinner"></span><strong>Carregando colaboradores</strong><span>Preparando as fotos deste departamento...</span></div>` : `<div class="candidate-grid" role="list">
         ${candidates.map((person) => {
           const isSelf = person.id === state.voterId;
+          const isBlockedDepartment = person.department === voter?.department;
           const isSelected = person.id === currentChoice;
-          return `<button class="candidate-card ${isSelected ? 'selected' : ''} ${isSelf ? 'self-card' : ''}" data-action="select-candidate" data-id="${person.id}" ${isSelf ? 'disabled' : ''} role="listitem">
+          return `<button class="candidate-card${personClass(person)} ${isSelected ? 'selected' : ''} ${isSelf || isBlockedDepartment ? 'self-card blocked-department' : ''}" data-action="select-candidate" data-id="${person.id}" ${isSelf || isBlockedDepartment ? 'disabled' : ''} role="listitem">
             <span class="candidate-photo-wrap"><img src="${person.photo}" alt="Foto de ${escapeHtml(person.name)}" loading="eager" decoding="async" /><span class="candidate-check">✓</span></span>
-            <span class="candidate-name">${escapeHtml(person.name)}</span>
+            <span class="candidate-name${personClass(person)}">${escapeHtml(displayName(person))}</span>
             <span class="vote-overlay">VOTE</span>
           </button>`;
         }).join('')}
@@ -213,12 +243,12 @@ function renderCandidateModal(category, candidate, voter) {
   return `<div class="modal-layer">
     <div class="screen-scrim"></div>
     <div class="modal candidate-modal" role="dialog" aria-modal="true" aria-labelledby="candidate-confirm-title">
-      <img class="modal-candidate-photo" src="${candidate.photo}" alt="Foto de ${escapeHtml(candidate.name)}" />
+      <img class="modal-candidate-photo${personClass(candidate)}" src="${candidate.photo}" alt="Foto de ${escapeHtml(displayName(candidate))}" />
       <div class="candidate-modal-copy">
         <div class="modal-kicker">SEU VOTO PARA</div>
         <h2 id="candidate-confirm-title">${escapeHtml(category.title)}</h2>
         <p class="choice-prefix">é de</p>
-        <p class="chosen-name">${escapeHtml(candidate.name)}</p>
+        <p class="chosen-name${personClass(candidate)}">${escapeHtml(displayName(candidate))}</p>
         <p class="chosen-department">${escapeHtml(candidate.department)}</p>
         <div class="modal-actions modal-actions-wide">
           <button class="button button-dark" data-action="confirm-candidate">CONFIRMAR</button>
@@ -246,8 +276,8 @@ function renderReview() {
           return `<article class="review-card">
             <div class="review-card-title"><h2>${escapeHtml(category.title)}</h2></div>
             <div class="review-card-body">
-              <img src="${candidate?.photo || ''}" alt="Foto de ${escapeHtml(candidate?.name || '')}" />
-              <div><strong>${escapeHtml(candidate?.name || '')}</strong><span>${escapeHtml(candidate?.department || '')}</span></div>
+              <img class="${candidate ? personClass(candidate).trim() : ''}" src="${candidate?.photo || ''}" alt="Foto de ${escapeHtml(displayName(candidate))}" />
+              <div><strong class="${candidate ? personClass(candidate).trim() : ''}">${escapeHtml(displayName(candidate))}</strong><span>${escapeHtml(candidate?.department || '')}</span></div>
               <button class="icon-button" data-action="edit-category" data-index="${index}" aria-label="Editar voto de ${escapeHtml(category.title)}">↗</button>
             </div>
           </article>`;
@@ -272,7 +302,38 @@ function renderConfirmation() {
   </section>`;
 }
 
+function adminParticipationRows() {
+  return employees.map((person, index) => ({
+    person,
+    voted: ((index * 37 + 11) % 100) < 84,
+  }));
+}
+
+function adminDepartmentStats(rows) {
+  return departments.map((department) => {
+    const departmentRows = rows.filter(({ person }) => person.department === department);
+    const voted = departmentRows.filter(({ voted }) => voted).length;
+    return { department, total: departmentRows.length, voted, percentage: departmentRows.length ? Math.round((voted / departmentRows.length) * 100) : 0 };
+  });
+}
+
+function adminScore(person, categoryIndex) {
+  const seed = [...person.id].reduce((sum, character) => sum + character.charCodeAt(0), categoryIndex * 19);
+  return 42 + (seed % 49);
+}
+
+function adminTopFive(categoryIndex) {
+  return employees
+    .map((person) => ({ person, score: adminScore(person, categoryIndex) }))
+    .sort((a, b) => b.score - a.score || a.person.name.localeCompare(b.person.name, 'pt-BR'))
+    .slice(0, 5);
+}
+
 function renderAdmin() {
+  const participationRows = adminParticipationRows();
+  const departmentStats = adminDepartmentStats(participationRows);
+  const votedCount = participationRows.filter(({ voted }) => voted).length;
+  const participationPercentage = participationRows.length ? Math.round((votedCount / participationRows.length) * 100) : 0;
   return `<section class="screen admin-screen">
     <header class="app-header admin-header">
       ${logoMarkup('compact-logo')}
@@ -280,25 +341,31 @@ function renderAdmin() {
       <button class="text-button" data-action="restart">Sair</button>
     </header>
     <main class="admin-content">
-      <div class="demo-warning"><span>DEMO LOCAL</span> Resultados fictícios para validar o layout. A autenticação real e o Supabase entram na próxima etapa.</div>
-      <div class="admin-connection"><span class="connection-dot ${state.supabaseStatus === 'Conexão detectada' ? 'online' : ''}"></span><div><strong>Supabase</strong><small>${state.supabaseStatus} · dados de demonstração preservados</small></div></div>
+      <div class="demo-warning"><span>DEMO LOCAL</span> A lista usa os colaboradores reais cadastrados, mas os status e resultados ainda são fictícios até a função segura de votação ser ativada.</div>
+      <div class="admin-connection"><span class="connection-dot ${state.supabaseStatus === 'Conexão detectada' ? 'online' : ''}"></span><div><strong>Supabase</strong><small>${state.supabaseStatus} · cadastro sincronizado</small></div></div>
       <div class="admin-stats">
-        <article><span>Participação</span><strong>84%</strong><small>168 de 200 colaboradores</small></article>
-        <article><span>Já votaram</span><strong>168</strong><small>Última atualização agora</small></article>
-        <article><span>A votar</span><strong>32</strong><small>Por departamento</small></article>
+        <article><span>Participação</span><strong>${participationPercentage}%</strong><small>${votedCount} de ${participationRows.length} colaboradores</small></article>
+        <article><span>Já votaram</span><strong>${votedCount}</strong><small>Status demonstrativo</small></article>
+        <article><span>A votar</span><strong>${Math.max(participationRows.length - votedCount, 0)}</strong><small>Atualização local</small></article>
+        <article><span>Departamentos</span><strong>${departments.length}</strong><small>Cadastros ativos</small></article>
       </div>
-      <div class="admin-layout">
+      <div class="admin-dashboard-grid">
         <section class="admin-panel participation-panel"><div class="panel-heading"><div><span class="eyebrow">ACOMPANHAMENTO</span><h2>Participação por departamento</h2></div><span class="panel-caption">Dados agregados</span></div>
-          ${[['Recursos Humanos', 94], ['Engenharia', 86], ['Produção', 81], ['Qualidade', 78], ['Financeiro', 84], ['Comercial', 82]].map(([label, value]) => `<div class="bar-row"><div><span>${label}</span><strong>${value}%</strong></div><div class="bar-track"><i style="width:${value}%"></i></div></div>`).join('')}
+          ${departmentStats.map((item) => `<div class="bar-row"><div><span>${escapeHtml(item.department)} <small>${item.voted}/${item.total}</small></span><strong>${item.percentage}%</strong></div><div class="bar-track"><i style="width:${item.percentage}%"></i></div></div>`).join('')}
         </section>
-        <section class="admin-panel results-panel"><div class="panel-heading"><div><span class="eyebrow">APURAÇÃO</span><h2>Resultados agregados</h2></div><span class="panel-caption">Privado</span></div>
-          ${adminResults.map((result) => `<div class="result-row"><div class="result-medal">${result.category.slice(0, 1)}</div><div><span>${result.category}</span><strong>${result.winner}</strong></div><b style="--score:${result.score}%;--bar-color:${result.color}">${result.score}%</b></div>`).join('')}
+        <section class="admin-panel category-progress-panel"><div class="panel-heading"><div><span class="eyebrow">CATEGORIAS</span><h2>Votos recebidos</h2></div><span class="panel-caption">Indicador geral</span></div>
+          ${categories.map((category, index) => { const value = Math.max(54, participationPercentage - ((index * 3) % 9)); return `<div class="bar-row"><div><span>${escapeHtml(category.title)}</span><strong>${value}%</strong></div><div class="bar-track"><i style="width:${value}%"></i></div></div>`; }).join('')}
         </section>
       </div>
+      <section class="admin-panel admin-participation-list"><div class="panel-heading"><div><span class="eyebrow">COLABORADORES</span><h2>Quem já votou</h2></div><span class="panel-caption">${participationRows.length} pessoas</span></div>
+        <div class="employee-status-list">${participationRows.map(({ person, voted }) => `<div class="employee-status-row"><div class="employee-status-photo"><img src="${person.photo}" alt="" /></div><div class="employee-status-copy"><strong class="${personClass(person).trim()}">${escapeHtml(displayName(person))}</strong><span>${escapeHtml(person.department)}</span></div><span class="status-pill ${voted ? 'voted' : 'pending'}">${voted ? 'VOTOU' : 'NÃO VOTOU'}</span></div>`).join('')}</div>
+      </section>
+      <section class="admin-panel admin-results-detail"><div class="panel-heading"><div><span class="eyebrow">APURAÇÃO</span><h2>Top 5 por categoria</h2></div><span class="panel-caption">Resultados demonstrativos</span></div>
+        <div class="top-five-grid">${categories.map((category, categoryIndex) => `<article class="top-five-category"><h3>${escapeHtml(category.title)}</h3>${adminTopFive(categoryIndex).map(({ person, score }, position) => `<div class="top-five-row"><b>${position + 1}</b><span>${escapeHtml(displayName(person))}<small>${escapeHtml(person.department)}</small></span><strong>${score}%</strong></div>`).join('')}</article>`).join('')}</div>
+      </section>
     </main>
   </section>`;
 }
-
 async function refreshSupabaseStatus() {
   state.supabaseStatus = 'Verificando conexão';
   render();
@@ -342,10 +409,11 @@ function preloadEmployeePhotos(people) {
 function render() {
   const screen = state.screen === 'home' ? renderHome()
     : state.screen === 'login' ? renderLogin()
-      : state.screen === 'category' ? renderCategory()
-        : state.screen === 'review' ? renderReview()
-          : state.screen === 'confirmation' ? renderConfirmation()
-            : renderAdmin();
+      : state.screen === 'rules' ? renderRules()
+        : state.screen === 'category' ? renderCategory()
+          : state.screen === 'review' ? renderReview()
+            : state.screen === 'confirmation' ? renderConfirmation()
+              : renderAdmin();
   app.innerHTML = screen;
   document.body.dataset.screen = state.screen;
   if (state.screen !== 'home') window.scrollTo({ top: 0, behavior: 'instant' });
@@ -363,6 +431,8 @@ function resetState() {
   state.adminGateOpen = false;
   state.adminPassword = '';
   state.adminNotice = '';
+  state.categoryLoading = false;
+  state.categoryLoadingToken += 1;
 }
 
 app.addEventListener('change', (event) => {
@@ -461,6 +531,14 @@ app.addEventListener('click', (event) => {
     state.selectedByCategory = {};
     state.pendingCandidateId = '';
     state.notice = '';
+    state.categoryLoading = false;
+    state.screen = 'rules';
+    window.location.hash = 'regras';
+    render();
+  }
+  if (action === 'start-voting') {
+    state.categoryDepartment = '';
+    state.categoryIndex = 0;
     state.screen = 'category';
     window.location.hash = 'votacao';
     render();
