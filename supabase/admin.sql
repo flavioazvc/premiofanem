@@ -9,7 +9,7 @@ create table if not exists public.admin_settings (
 );
 
 insert into public.admin_settings (id, password_hash)
-values (true, crypt('pr3m1ioF@NEM2026', gen_salt('bf')))
+values (true, extensions.crypt('pr3m1ioF@NEM2026', extensions.gen_salt('bf')))
 on conflict (id) do update set
   password_hash = excluded.password_hash,
   updated_at = now();
@@ -33,7 +33,7 @@ declare
 begin
   if not exists (
     select 1 from public.admin_settings
-     where id = true and password_hash = crypt(p_password, password_hash)
+     where id = true and password_hash = extensions.crypt(p_password, password_hash)
   ) then
     raise exception using errcode = 'P0001', message = 'ADMIN_UNAUTHORIZED';
   end if;
