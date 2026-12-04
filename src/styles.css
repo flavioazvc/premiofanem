@@ -17,14 +17,15 @@
 
 * { box-sizing: border-box; }
 html { min-width: 320px; background: var(--navy); scroll-behavior: smooth; }
-body { margin: 0; min-width: 320px; min-height: 100vh; background: var(--navy); color: var(--cream); font-family: 'Antipasto', 'Trebuchet MS', sans-serif; -webkit-font-smoothing: antialiased; }
+body { margin: 0; min-width: 320px; min-height: 100vh; overflow-x: hidden; background: var(--navy); color: var(--cream); font-family: 'Antipasto', 'Trebuchet MS', sans-serif; -webkit-font-smoothing: antialiased; }
 button, select { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
 button:focus-visible, select:focus-visible { outline: 3px solid #f5d27f; outline-offset: 4px; }
 
-.screen { position: relative; min-height: 100svh; overflow: hidden; background: var(--navy); }
+.screen { position: relative; min-height: 100svh; background: var(--navy); }
 .home-screen, .confirmation-screen { display: flex; align-items: center; justify-content: center; }
+.home-screen, .confirmation-screen { overflow: hidden; }
 .home-inner, .confirmation-inner { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; width: min(100% - 48px, 960px); text-align: center; padding: 50px 0 100px; }
 .brand-logo { display: block; width: auto; height: auto; object-fit: contain; }
 .logo-trigger { display: block; padding: 0; border: 0; background: transparent; color: inherit; }
@@ -163,7 +164,7 @@ button:focus-visible, select:focus-visible { outline: 3px solid #f5d27f; outline
 .confirmation-inner .eyebrow { margin: 0 0 14px; }
 .confirmation-inner p:not(.eyebrow) { margin: 19px 0 35px; color: var(--cream); font-family: 'Antipasto', sans-serif; font-size: 1.3rem; }
 
-.admin-screen { background: #f2eee5; color: #171717; overflow-y: auto; }
+.admin-screen { background: #f2eee5; color: #171717; }
 .admin-screen .app-header { align-items: center; }
 .admin-header { width: min(100% - 96px, 1270px); }
 .admin-header-copy { flex: 1; padding-left: 12px; }

@@ -416,7 +416,7 @@ function render() {
               : renderAdmin();
   app.innerHTML = screen;
   document.body.dataset.screen = state.screen;
-  if (state.screen !== 'home') window.scrollTo({ top: 0, behavior: 'instant' });
+  if (state.screen !== 'home') window.scrollTo({ top: 0, behavior: 'auto' });
 }
 
 function resetState() {
