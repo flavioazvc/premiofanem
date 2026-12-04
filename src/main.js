@@ -19,14 +19,14 @@ const categories = [
     description: 'Para quem entrega todos os dias com presença, cuidado e entusiasmo.',
   },
   {
-    id: 'genialidade-sobra',
-    title: 'Genialidade de Sobra',
-    description: 'Para quem combina conhecimento, criatividade e excelência no que faz.',
+    id: 'genialidade-que-sobra',
+    title: 'Genialidade que Sobra',
+    description: 'Para quem compartilha o conhecimento e zela por manter a sabedoria viva.',
   },
   {
-    id: 'protagonismo-transforma',
-    title: 'Protagonismo que Transforma',
-    description: 'Para quem assume a frente e movimenta o futuro da Fanem.',
+    id: 'evolucao-do-ano',
+    title: 'Evolução do Ano',
+    description: 'Para quem destacou-se e desenvolveu-se ao longo do ano, aprendendo e corrigindo.',
   },
 ];
 
@@ -58,8 +58,8 @@ const adminResults = [
   { category: 'Espírito de Equipe', winner: 'Camila Ferreira', score: 76, color: '#ae8625' },
   { category: 'Inovação e Criação', winner: 'Felipe Augusto Rocha', score: 68, color: '#c49a3a' },
   { category: 'Dedicação que Inspira', winner: 'Ana Clara Mendes', score: 81, color: '#d3ae55' },
-  { category: 'Genialidade de Sobra', winner: 'Beatriz Gomes', score: 73, color: '#9c761d' },
-  { category: 'Protagonismo que Transforma', winner: 'Marina Lopes', score: 64, color: '#d9bd79' },
+  { category: 'Genialidade que Sobra', winner: 'Beatriz Gomes', score: 73, color: '#9c761d' },
+  { category: 'Evolução do Ano', winner: 'Marina Lopes', score: 64, color: '#d9bd79' },
 ];
 
 function getVoter() {
