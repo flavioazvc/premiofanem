@@ -17,6 +17,8 @@ As tabelas `voter_participation` e `anonymous_votes` não recebem gravações di
 
 Depois de executar o SQL, teste uma submissão com um colaborador de teste. Até essa etapa ser concluída, o frontend exibirá uma mensagem de erro ao confirmar a votação e não mostrará a tela final.
 
+Para ativar o painel administrativo real, execute também `supabase/admin.sql`. A função `get_admin_dashboard` verifica a senha no servidor e retorna somente participação, totais e apuração agregada. O frontend atualiza o painel a cada 15 segundos; ele não recebe a relação entre votante e voto.
+
 ## Vercel
 
 Na Vercel, importe o repositório GitHub `flavioazvc/premiofanem`. Como o projeto atual é estático, não precisa de comando de build nem de pasta de saída. O frontend carrega departamentos, colaboradores ativos e URLs de fotos diretamente das tabelas públicas após o grant acima. Depois da integração server-side, configure no projeto as variáveis privadas da API e mantenha a chave publicável apenas como valor público do frontend.

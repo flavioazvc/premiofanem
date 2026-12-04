@@ -64,4 +64,18 @@ export async function submitAnonymousBallot(voterId, votes) {
   return response.json();
 }
 
+export async function fetchAdminDashboard(password) {
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_admin_dashboard`, {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ p_password: password }),
+    cache: 'no-store',
+  });
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error(detail || `get_admin_dashboard: ${response.status}`);
+  }
+  return response.json();
+}
+
 export { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY };

@@ -1,4 +1,4 @@
-import { checkSupabaseConnection, loadVotingData, submitAnonymousBallot } from './supabase.js';
+import { checkSupabaseConnection, loadVotingData, submitAnonymousBallot, fetchAdminDashboard } from './supabase.js';
 
 const app = document.querySelector('#app');
 
@@ -53,6 +53,11 @@ const state = {
   categoryLoading: false,
   categoryLoadingToken: 0,
   submittingVote: false,
+  adminSessionPassword: '',
+  adminDashboard: null,
+  adminLoading: false,
+  adminError: '',
+  adminRefreshTimer: null,
 };
 
 const adminResults = [
@@ -351,38 +356,13 @@ async function submitVote() {
   }
 }
 
-function adminParticipationRows() {
-  return employees.map((person, index) => ({
-    person,
-    voted: ((index * 37 + 11) % 100) < 84,
-  }));
-}
-
-function adminDepartmentStats(rows) {
-  return departments.map((department) => {
-    const departmentRows = rows.filter(({ person }) => person.department === department);
-    const voted = departmentRows.filter(({ voted }) => voted).length;
-    return { department, total: departmentRows.length, voted, percentage: departmentRows.length ? Math.round((voted / departmentRows.length) * 100) : 0 };
-  });
-}
-
-function adminScore(person, categoryIndex) {
-  const seed = [...person.id].reduce((sum, character) => sum + character.charCodeAt(0), categoryIndex * 19);
-  return 42 + (seed % 49);
-}
-
-function adminTopFive(categoryIndex) {
-  return employees
-    .map((person) => ({ person, score: adminScore(person, categoryIndex) }))
-    .sort((a, b) => b.score - a.score || a.person.name.localeCompare(b.person.name, 'pt-BR'))
-    .slice(0, 5);
-}
-
 function renderAdmin() {
-  const participationRows = adminParticipationRows();
-  const departmentStats = adminDepartmentStats(participationRows);
-  const votedCount = participationRows.filter(({ voted }) => voted).length;
-  const participationPercentage = participationRows.length ? Math.round((votedCount / participationRows.length) * 100) : 0;
+  const dashboard = state.adminDashboard;
+  const participationRows = dashboard?.participation || [];
+  const departmentStats = dashboard?.department_stats || [];
+  const categoryProgress = dashboard?.category_progress || [];
+  const topFive = dashboard?.top_five || [];
+  const totals = dashboard?.totals || { employees: 0, voted: 0, pending: 0, percentage: 0 };
   return `<section class="screen admin-screen">
     <header class="app-header admin-header">
       ${logoMarkup('compact-logo')}
@@ -390,27 +370,29 @@ function renderAdmin() {
       <button class="text-button" data-action="restart">Sair</button>
     </header>
     <main class="admin-content">
-      <div class="demo-warning"><span>DEMO LOCAL</span> A lista usa os colaboradores reais cadastrados, mas os status e resultados ainda são fictícios até a função segura de votação ser ativada.</div>
-      <div class="admin-connection"><span class="connection-dot ${state.supabaseStatus === 'Conexão detectada' ? 'online' : ''}"></span><div><strong>Supabase</strong><small>${state.supabaseStatus} · cadastro sincronizado</small></div></div>
+      <div class="demo-warning live-warning"><span>APURAÇÃO REAL</span> Participação e resultados agregados são atualizados automaticamente. Nenhum voto é associado ao colaborador no painel.</div>
+      <div class="admin-connection"><span class="connection-dot ${state.adminError ? '' : 'online'}"></span><div><strong>Supabase</strong><small>${state.adminError || `Atualização automática · ${new Date().toLocaleTimeString('pt-BR')}`}</small></div></div>
+      ${state.adminLoading && !dashboard ? '<div class="admin-loading">Carregando apuração...</div>' : ''}
+      ${state.adminError ? `<p class="form-notice admin-error" role="alert">${escapeHtml(state.adminError)}</p>` : ''}
       <div class="admin-stats">
-        <article><span>Participação</span><strong>${participationPercentage}%</strong><small>${votedCount} de ${participationRows.length} colaboradores</small></article>
-        <article><span>Já votaram</span><strong>${votedCount}</strong><small>Status demonstrativo</small></article>
-        <article><span>A votar</span><strong>${Math.max(participationRows.length - votedCount, 0)}</strong><small>Atualização local</small></article>
-        <article><span>Departamentos</span><strong>${departments.length}</strong><small>Cadastros ativos</small></article>
+        <article><span>Participação</span><strong>${totals.percentage}%</strong><small>${totals.voted} de ${totals.employees} colaboradores</small></article>
+        <article><span>Já votaram</span><strong>${totals.voted}</strong><small>Registro real</small></article>
+        <article><span>A votar</span><strong>${totals.pending}</strong><small>Atualização automática</small></article>
+        <article><span>Departamentos</span><strong>${departmentStats.length}</strong><small>Cadastros ativos</small></article>
       </div>
       <div class="admin-dashboard-grid">
         <section class="admin-panel participation-panel"><div class="panel-heading"><div><span class="eyebrow">ACOMPANHAMENTO</span><h2>Participação por departamento</h2></div><span class="panel-caption">Dados agregados</span></div>
           ${departmentStats.map((item) => `<div class="bar-row"><div><span>${escapeHtml(item.department)} <small>${item.voted}/${item.total}</small></span><strong>${item.percentage}%</strong></div><div class="bar-track"><i style="width:${item.percentage}%"></i></div></div>`).join('')}
         </section>
         <section class="admin-panel category-progress-panel"><div class="panel-heading"><div><span class="eyebrow">CATEGORIAS</span><h2>Votos recebidos</h2></div><span class="panel-caption">Indicador geral</span></div>
-          ${categories.map((category, index) => { const value = Math.max(54, participationPercentage - ((index * 3) % 9)); return `<div class="bar-row"><div><span>${escapeHtml(category.title)}</span><strong>${value}%</strong></div><div class="bar-track"><i style="width:${value}%"></i></div></div>`; }).join('')}
+          ${categoryProgress.map((category) => `<div class="bar-row"><div><span>${escapeHtml(category.title)} <small>${category.received} votos</small></span><strong>${category.percentage}%</strong></div><div class="bar-track"><i style="width:${category.percentage}%"></i></div></div>`).join('')}
         </section>
       </div>
       <section class="admin-panel admin-participation-list"><div class="panel-heading"><div><span class="eyebrow">COLABORADORES</span><h2>Quem já votou</h2></div><span class="panel-caption">${participationRows.length} pessoas</span></div>
-        <div class="employee-status-list">${participationRows.map(({ person, voted }) => `<div class="employee-status-row"><div class="employee-status-photo"><img src="${photoSource(person.photo)}" alt="" /></div><div class="employee-status-copy"><strong class="${personClass(person).trim()}">${escapeHtml(displayName(person))}</strong><span>${escapeHtml(person.department)}</span></div><span class="status-pill ${voted ? 'voted' : 'pending'}">${voted ? 'VOTOU' : 'NÃO VOTOU'}</span></div>`).join('')}</div>
+        <div class="employee-status-list">${participationRows.map((person) => `<div class="employee-status-row"><div class="employee-status-photo"><img src="${photoSource(person.photo_url)}" alt="" /></div><div class="employee-status-copy"><strong>${escapeHtml(person.full_name)}</strong><span>${escapeHtml(person.department)}</span></div><span class="status-pill ${person.voted ? 'voted' : 'pending'}">${person.voted ? 'VOTOU' : 'NÃO VOTOU'}</span></div>`).join('')}</div>
       </section>
-      <section class="admin-panel admin-results-detail"><div class="panel-heading"><div><span class="eyebrow">APURAÇÃO</span><h2>Top 5 por categoria</h2></div><span class="panel-caption">Resultados demonstrativos</span></div>
-        <div class="top-five-grid">${categories.map((category, categoryIndex) => `<article class="top-five-category"><h3>${escapeHtml(category.title)}</h3>${adminTopFive(categoryIndex).map(({ person, score }, position) => `<div class="top-five-row"><b>${position + 1}</b><span>${escapeHtml(displayName(person))}<small>${escapeHtml(person.department)}</small></span><strong>${score}%</strong></div>`).join('')}</article>`).join('')}</div>
+      <section class="admin-panel admin-results-detail"><div class="panel-heading"><div><span class="eyebrow">APURAÇÃO</span><h2>Top 5 por categoria</h2></div><span class="panel-caption">Votos reais agregados</span></div>
+        <div class="top-five-grid">${topFive.map((category) => `<article class="top-five-category"><h3>${escapeHtml(category.title)}</h3>${(category.entries || []).map((entry, position) => `<div class="top-five-row"><b>${position + 1}</b><span>${escapeHtml(entry.full_name)}<small>${escapeHtml(entry.department)}</small></span><strong>${entry.percentage}%</strong></div>`).join('') || '<p class="panel-caption">Ainda sem votos.</p>'}</article>`).join('')}</div>
       </section>
     </main>
   </section>`;
@@ -421,6 +403,34 @@ async function refreshSupabaseStatus() {
   const connected = await checkSupabaseConnection();
   state.supabaseStatus = connected ? 'Conexão detectada' : 'Não foi possível conectar';
   if (state.screen === 'admin') render();
+}
+
+async function refreshAdminDashboard() {
+  if (!state.adminSessionPassword || state.screen !== 'admin') return;
+  state.adminLoading = true;
+  try {
+    state.adminDashboard = await fetchAdminDashboard(state.adminSessionPassword);
+    state.adminError = '';
+  } catch (error) {
+    console.error('Falha ao carregar painel administrativo:', error);
+    state.adminError = String(error?.message || '').includes('ADMIN_UNAUTHORIZED')
+      ? 'Senha administrativa inválida no servidor.'
+      : 'Não foi possível atualizar a apuração agora.';
+  } finally {
+    state.adminLoading = false;
+    if (state.screen === 'admin') render();
+  }
+}
+
+function startAdminRefresh() {
+  clearInterval(state.adminRefreshTimer);
+  refreshAdminDashboard();
+  state.adminRefreshTimer = window.setInterval(refreshAdminDashboard, 15000);
+}
+
+function stopAdminRefresh() {
+  clearInterval(state.adminRefreshTimer);
+  state.adminRefreshTimer = null;
 }
 
 async function hydrateVotingData() {
@@ -568,12 +578,16 @@ app.addEventListener('click', (event) => {
       return;
     }
     state.adminGateOpen = false;
+    state.adminSessionPassword = state.adminPassword;
     state.adminPassword = '';
     state.adminNotice = '';
+    state.adminDashboard = null;
+    state.adminError = '';
     state.screen = 'admin';
     window.location.hash = 'admin';
     render();
     refreshSupabaseStatus();
+    startAdminRefresh();
   }
 
   if (action === 'start') {
@@ -644,6 +658,9 @@ app.addEventListener('click', (event) => {
     submitVote();
   }
   if (action === 'restart') {
+    stopAdminRefresh();
+    state.adminSessionPassword = '';
+    state.adminDashboard = null;
     resetState();
     window.location.hash = '';
     render();
