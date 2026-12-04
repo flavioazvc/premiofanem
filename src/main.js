@@ -32,6 +32,8 @@ const categories = [
 
 let employees = [];
 let departments = [];
+// Mantém uma cópia local de cada foto durante toda a sessão para que uma rolagem
+// rápida não dependa de novas requisições ou decodificações da URL remota.
 const preloadedPhotos = new Map();
 
 const state = {
@@ -73,9 +75,12 @@ function displayName(person) {
 }
 
 function personClass(person) {
-  if (displayName(person) === 'Mayron Osako') return ' person-mayron';
   if (displayName(person) === 'Jefferson Ferreira') return ' person-jefferson';
   return '';
+}
+
+function photoSource(photo) {
+  return preloadedPhotos.get(photo) || photo || '';
 }
 
 function escapeHtml(value = '') {
@@ -228,7 +233,7 @@ function renderCategory() {
           const isBlockedDepartment = person.department === voter?.department;
           const isSelected = person.id === currentChoice;
           return `<button class="candidate-card${personClass(person)} ${isSelected ? 'selected' : ''} ${isSelf || isBlockedDepartment ? 'self-card blocked-department' : ''}" data-action="select-candidate" data-id="${person.id}" ${isSelf || isBlockedDepartment ? 'disabled' : ''} role="listitem">
-            <span class="candidate-photo-wrap"><img src="${person.photo}" alt="Foto de ${escapeHtml(person.name)}" loading="eager" fetchpriority="high" decoding="sync" /><span class="candidate-check">✓</span></span>
+            <span class="candidate-photo-wrap"><img src="${photoSource(person.photo)}" alt="Foto de ${escapeHtml(person.name)}" loading="eager" fetchpriority="high" decoding="sync" /><span class="candidate-check">✓</span></span>
             <span class="candidate-name${personClass(person)}">${escapeHtml(displayName(person))}</span>
             <span class="vote-overlay">VOTE</span>
           </button>`;
@@ -244,7 +249,7 @@ function renderCandidateModal(category, candidate, voter) {
   return `<div class="modal-layer">
     <div class="screen-scrim"></div>
     <div class="modal candidate-modal" role="dialog" aria-modal="true" aria-labelledby="candidate-confirm-title">
-      <img class="modal-candidate-photo${personClass(candidate)}" src="${candidate.photo}" alt="Foto de ${escapeHtml(displayName(candidate))}" />
+      <img class="modal-candidate-photo${personClass(candidate)}" src="${photoSource(candidate.photo)}" alt="Foto de ${escapeHtml(displayName(candidate))}" />
       <div class="candidate-modal-copy">
         <div class="modal-kicker">SEU VOTO PARA</div>
         <h2 id="candidate-confirm-title">${escapeHtml(category.title)}</h2>
@@ -277,7 +282,7 @@ function renderReview() {
           return `<article class="review-card">
             <div class="review-card-title"><h2>${escapeHtml(category.title)}</h2></div>
             <div class="review-card-body">
-              <img class="${candidate ? personClass(candidate).trim() : ''}" src="${candidate?.photo || ''}" alt="Foto de ${escapeHtml(displayName(candidate))}" />
+              <img class="${candidate ? personClass(candidate).trim() : ''}" src="${photoSource(candidate?.photo)}" alt="Foto de ${escapeHtml(displayName(candidate))}" />
               <div><strong class="${candidate ? personClass(candidate).trim() : ''}">${escapeHtml(displayName(candidate))}</strong><span>${escapeHtml(candidate?.department || '')}</span></div>
               <button class="icon-button" data-action="edit-category" data-index="${index}" aria-label="Editar voto de ${escapeHtml(category.title)}">↗</button>
             </div>
@@ -359,7 +364,7 @@ function renderAdmin() {
         </section>
       </div>
       <section class="admin-panel admin-participation-list"><div class="panel-heading"><div><span class="eyebrow">COLABORADORES</span><h2>Quem já votou</h2></div><span class="panel-caption">${participationRows.length} pessoas</span></div>
-        <div class="employee-status-list">${participationRows.map(({ person, voted }) => `<div class="employee-status-row"><div class="employee-status-photo"><img src="${person.photo}" alt="" /></div><div class="employee-status-copy"><strong class="${personClass(person).trim()}">${escapeHtml(displayName(person))}</strong><span>${escapeHtml(person.department)}</span></div><span class="status-pill ${voted ? 'voted' : 'pending'}">${voted ? 'VOTOU' : 'NÃO VOTOU'}</span></div>`).join('')}</div>
+        <div class="employee-status-list">${participationRows.map(({ person, voted }) => `<div class="employee-status-row"><div class="employee-status-photo"><img src="${photoSource(person.photo)}" alt="" /></div><div class="employee-status-copy"><strong class="${personClass(person).trim()}">${escapeHtml(displayName(person))}</strong><span>${escapeHtml(person.department)}</span></div><span class="status-pill ${voted ? 'voted' : 'pending'}">${voted ? 'VOTOU' : 'NÃO VOTOU'}</span></div>`).join('')}</div>
       </section>
       <section class="admin-panel admin-results-detail"><div class="panel-heading"><div><span class="eyebrow">APURAÇÃO</span><h2>Top 5 por categoria</h2></div><span class="panel-caption">Resultados demonstrativos</span></div>
         <div class="top-five-grid">${categories.map((category, categoryIndex) => `<article class="top-five-category"><h3>${escapeHtml(category.title)}</h3>${adminTopFive(categoryIndex).map(({ person, score }, position) => `<div class="top-five-row"><b>${position + 1}</b><span>${escapeHtml(displayName(person))}<small>${escapeHtml(person.department)}</small></span><strong>${score}%</strong></div>`).join('')}</article>`).join('')}</div>
@@ -395,18 +400,29 @@ function preloadEmployeePhotos(people) {
     .filter(Boolean)
     .filter((source, index, sources) => sources.indexOf(source) === index)
     .filter((source) => !preloadedPhotos.has(source))
-    .map((source) => new Promise((resolve) => {
-      const image = new Image();
-      preloadedPhotos.set(source, image);
-      const finish = () => resolve();
-      image.onload = () => {
-        if (typeof image.decode === 'function') image.decode().catch(() => {}).finally(finish);
-        else finish();
-      };
-      image.onerror = finish;
-      image.src = source;
-      window.setTimeout(finish, 8000);
-    }));
+    .map((source) => fetch(source, { mode: 'cors', cache: 'force-cache' })
+      .then((response) => response.ok ? response.blob() : null)
+      .then((blob) => new Promise((resolve) => {
+        const localSource = blob ? URL.createObjectURL(blob) : source;
+        preloadedPhotos.set(source, localSource);
+        const image = new Image();
+        let settled = false;
+        const finish = () => {
+          if (settled) return;
+          settled = true;
+          resolve();
+        };
+        image.onload = () => {
+          if (typeof image.decode === 'function') image.decode().catch(() => {}).finally(finish);
+          else finish();
+        };
+        image.onerror = finish;
+        image.src = localSource;
+        window.setTimeout(finish, 8000);
+      }))
+      .catch(() => {
+        preloadedPhotos.set(source, source);
+      }));
   return Promise.all(photoPromises);
 }
 
