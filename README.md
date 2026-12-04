@@ -16,7 +16,7 @@ Depois, abra `http://localhost:4173`.
 
 A home abre a identificação do colaborador por departamento e nome. Em seguida, o usuário vota em cinco categorias. Os nomeados são apresentados por departamento, em ordem alfabética, com foto. O próprio colaborador fica bloqueado, e a conclusão exige uma escolha por categoria. A sessão termina na tela de confirmação.
 
-Para abrir o “Painel administrativo (demo)”, clique três vezes seguidas no logo da home e use a senha `pr3m1ioF@NEM2026`. Esse painel é apenas visual e usa agregados fictícios; não é autenticação real e não deve ser usado em produção.
+Para abrir o “Painel administrativo (demo)”, clique três vezes seguidas no logo da home e use a senha administrativa definida internamente. Esse painel é apenas visual e usa agregados fictícios; não é autenticação real e não deve ser usado em produção.
 
 ## Publicação
 
