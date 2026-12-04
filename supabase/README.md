@@ -13,7 +13,9 @@ grant usage on schema public to anon, authenticated;
 grant select on public.departments, public.employees, public.award_categories to anon, authenticated;
 ```
 
-As tabelas `voter_participation` e `anonymous_votes` não recebem gravações diretamente do navegador. A etapa seguinte deverá criar uma Edge Function do Supabase ou uma API server-side na Vercel para validar a votação em uma transação, impedir auto voto e registrar a participação separada das escolhas.
+As tabelas `voter_participation` e `anonymous_votes` não recebem gravações diretamente do navegador. Para ativar o envio seguro, execute também `supabase/voting.sql` no **SQL Editor**. Esse arquivo abre as cinco categorias atuais e cria a função RPC `submit_anonymous_ballot`, que valida os cinco votos, impede votação duplicada, auto voto e voto no próprio departamento, registra a participação separadamente e grava os votos sem o identificador do votante.
+
+Depois de executar o SQL, teste uma submissão com um colaborador de teste. Até essa etapa ser concluída, o frontend exibirá uma mensagem de erro ao confirmar a votação e não mostrará a tela final.
 
 ## Vercel
 

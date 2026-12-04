@@ -50,4 +50,18 @@ export async function loadVotingData() {
   };
 }
 
+export async function submitAnonymousBallot(voterId, votes) {
+  const response = await fetch(`${SUPABASE_URL}/rest/v1/rpc/submit_anonymous_ballot`, {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ p_voter_id: voterId, p_votes: votes }),
+    cache: 'no-store',
+  });
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error(detail || `submit_anonymous_ballot: ${response.status}`);
+  }
+  return response.json();
+}
+
 export { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY };

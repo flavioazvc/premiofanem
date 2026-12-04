@@ -1,4 +1,4 @@
-import { checkSupabaseConnection, loadVotingData } from './supabase.js';
+import { checkSupabaseConnection, loadVotingData, submitAnonymousBallot } from './supabase.js';
 
 const app = document.querySelector('#app');
 
@@ -52,6 +52,7 @@ const state = {
   dataStatus: 'carregando',
   categoryLoading: false,
   categoryLoadingToken: 0,
+  submittingVote: false,
 };
 
 const adminResults = [
@@ -289,9 +290,10 @@ function renderReview() {
           </article>`;
         }).join('')}
       </div>
+      ${state.notice ? `<p class="screen-notice" role="alert">${escapeHtml(state.notice)}</p>` : ''}
       <div class="review-actions">
         <button class="button button-muted" data-action="restart">reiniciar</button>
-        <button class="button button-primary" data-action="finish-vote">CONFIRMAR</button>
+        <button class="button button-primary" data-action="finish-vote" ${state.submittingVote ? 'disabled' : ''}>${state.submittingVote ? 'ENVIANDO...' : 'CONFIRMAR'}</button>
       </div>
     </main>
   </section>`;
@@ -306,6 +308,47 @@ function renderConfirmation() {
       <p>Aguarde os resultados serem anunciados no dia 21/11!</p>
     </div>
   </section>`;
+}
+
+function votePayload() {
+  return categories.map((category) => ({
+    slug: category.id,
+    nominee_id: state.selectedByCategory[category.id],
+  }));
+}
+
+function explainVoteError(error) {
+  const message = String(error?.message || error || '');
+  if (message.includes('VOTER_ALREADY_SUBMITTED')) return 'Este colaborador já concluiu a votação.';
+  if (message.includes('NOMINEE_NOT_ALLOWED')) return 'Um dos votos não atende às regras de auto voto ou departamento.';
+  if (message.includes('VOTING_CATEGORIES_NOT_READY')) return 'A votação ainda não foi configurada para abrir.';
+  if (message.includes('EXACTLY_FIVE_VOTES_REQUIRED') || message.includes('ONE_VOTE_PER_CATEGORY_REQUIRED')) return 'É necessário confirmar um voto em cada uma das 5 categorias.';
+  return 'Não foi possível registrar os votos. Verifique a conexão e tente novamente.';
+}
+
+async function submitVote() {
+  if (state.submittingVote) return;
+  if (categories.some((category) => !state.selectedByCategory[category.id])) {
+    state.notice = 'É necessário votar nas 5 categorias.';
+    render();
+    return;
+  }
+  state.submittingVote = true;
+  state.notice = '';
+  render();
+  try {
+    await submitAnonymousBallot(state.voterId, votePayload());
+    state.submittingVote = false;
+    state.notice = '';
+    state.screen = 'confirmation';
+    window.location.hash = 'confirmacao';
+    render();
+  } catch (error) {
+    console.error('Falha ao registrar votos:', error);
+    state.submittingVote = false;
+    state.notice = explainVoteError(error);
+    render();
+  }
 }
 
 function adminParticipationRows() {
@@ -450,6 +493,7 @@ function resetState() {
   state.selectedByCategory = {};
   state.pendingCandidateId = '';
   state.notice = '';
+  state.submittingVote = false;
   state.adminGateOpen = false;
   state.adminPassword = '';
   state.adminNotice = '';
@@ -597,9 +641,7 @@ app.addEventListener('click', (event) => {
     render();
   }
   if (action === 'finish-vote') {
-    state.screen = 'confirmation';
-    window.location.hash = 'confirmacao';
-    render();
+    submitVote();
   }
   if (action === 'restart') {
     resetState();
