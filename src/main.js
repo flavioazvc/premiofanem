@@ -32,6 +32,7 @@ const categories = [
 
 let employees = [];
 let departments = [];
+const preloadedPhotos = new Map();
 
 const state = {
   screen: 'home',
@@ -227,7 +228,7 @@ function renderCategory() {
           const isBlockedDepartment = person.department === voter?.department;
           const isSelected = person.id === currentChoice;
           return `<button class="candidate-card${personClass(person)} ${isSelected ? 'selected' : ''} ${isSelf || isBlockedDepartment ? 'self-card blocked-department' : ''}" data-action="select-candidate" data-id="${person.id}" ${isSelf || isBlockedDepartment ? 'disabled' : ''} role="listitem">
-            <span class="candidate-photo-wrap"><img src="${person.photo}" alt="Foto de ${escapeHtml(person.name)}" loading="eager" decoding="async" /><span class="candidate-check">✓</span></span>
+            <span class="candidate-photo-wrap"><img src="${person.photo}" alt="Foto de ${escapeHtml(person.name)}" loading="eager" fetchpriority="high" decoding="sync" /><span class="candidate-check">✓</span></span>
             <span class="candidate-name${personClass(person)}">${escapeHtml(displayName(person))}</span>
             <span class="vote-overlay">VOTE</span>
           </button>`;
@@ -392,8 +393,11 @@ function preloadEmployeePhotos(people) {
   const photoPromises = people
     .map((person) => person.photo)
     .filter(Boolean)
+    .filter((source, index, sources) => sources.indexOf(source) === index)
+    .filter((source) => !preloadedPhotos.has(source))
     .map((source) => new Promise((resolve) => {
       const image = new Image();
+      preloadedPhotos.set(source, image);
       const finish = () => resolve();
       image.onload = () => {
         if (typeof image.decode === 'function') image.decode().catch(() => {}).finally(finish);

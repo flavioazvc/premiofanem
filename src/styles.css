@@ -24,6 +24,7 @@ button:disabled { cursor: not-allowed; }
 button:focus-visible, select:focus-visible { outline: 3px solid #f5d27f; outline-offset: 4px; }
 
 .screen { position: relative; min-height: 100svh; background: var(--navy); }
+.category-screen, .review-screen, .rules-screen, .admin-screen, .category-content, .review-content, .admin-content { content-visibility: visible; contain: none; }
 .home-screen, .confirmation-screen { display: flex; align-items: center; justify-content: center; }
 .home-screen, .confirmation-screen { overflow: hidden; }
 .home-inner, .confirmation-inner { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; width: min(100% - 48px, 960px); text-align: center; padding: 50px 0 100px; }
@@ -104,7 +105,7 @@ button:focus-visible, select:focus-visible { outline: 3px solid #f5d27f; outline
 .category-toolbar > div { width: min(100%, 558px); }
 .department-select { max-width: 558px; font-size: 1.03rem; }
 .candidate-count { padding-bottom: 13px; color: var(--muted); font-size: .87rem; }
-.candidate-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 13px; padding-bottom: 120px; }
+.candidate-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 13px; padding-bottom: 120px; content-visibility: visible; contain: none; }
 .candidate-loading { display: grid; justify-items: center; gap: 10px; min-height: 360px; margin-bottom: 120px; padding: 92px 24px; border: 1px solid rgba(196, 154, 58, .35); background: rgba(18, 64, 128, .55); text-align: center; }
 .candidate-loading strong { color: var(--gold-soft); font-family: 'Aliment', sans-serif; font-size: 1.45rem; font-weight: 400; }
 .candidate-loading > span:last-child { color: var(--muted); font-family: 'Antipasto', sans-serif; font-size: 1rem; }
@@ -113,7 +114,7 @@ button:focus-visible, select:focus-visible { outline: 3px solid #f5d27f; outline
 .candidate-card.selected { border-color: var(--gold-soft); box-shadow: 0 0 0 2px var(--gold-soft); }
 .candidate-card.self-card { opacity: .36; }
 .candidate-photo-wrap { position: relative; display: block; aspect-ratio: .86; overflow: hidden; background: #d8ded7; }
-.candidate-photo-wrap img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; filter: saturate(.92); }
+.candidate-photo-wrap img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top; filter: saturate(.92); content-visibility: visible; }
 .candidate-card.person-mayron .candidate-photo-wrap img, .modal-candidate-photo.person-mayron, .review-card-body img.person-mayron { object-position: center 12%; }
 .candidate-name.person-jefferson, .review-card-body strong.person-jefferson, .chosen-name.person-jefferson, .employee-status-copy strong.person-jefferson { font-family: 'Antipasto', sans-serif; }
 .candidate-name { display: block; min-height: 43px; padding: 11px 10px 9px; background: var(--cream); font-family: 'Aovel', sans-serif; font-size: clamp(.77rem, 1vw, 1rem); line-height: 1.03; }
