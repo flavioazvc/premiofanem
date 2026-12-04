@@ -32,9 +32,9 @@ const categories = [
 
 let employees = [];
 let departments = [];
-// Mantém uma cópia local de cada foto durante toda a sessão para que uma rolagem
-// rápida não dependa de novas requisições ou decodificações da URL remota.
-const preloadedPhotos = new Map();
+// Registra apenas as URLs que já foram aquecidas no cache do navegador. Não
+// mantemos blobs ou objetos Image de todos os colaboradores em memória.
+const preloadedPhotos = new Set();
 
 const state = {
   screen: 'home',
@@ -80,7 +80,7 @@ function personClass(person) {
 }
 
 function photoSource(photo) {
-  return preloadedPhotos.get(photo) || photo || '';
+  return photo || '';
 }
 
 function escapeHtml(value = '') {
@@ -233,7 +233,7 @@ function renderCategory() {
           const isBlockedDepartment = person.department === voter?.department;
           const isSelected = person.id === currentChoice;
           return `<button class="candidate-card${personClass(person)} ${isSelected ? 'selected' : ''} ${isSelf || isBlockedDepartment ? 'self-card blocked-department' : ''}" data-action="select-candidate" data-id="${person.id}" ${isSelf || isBlockedDepartment ? 'disabled' : ''} role="listitem">
-            <span class="candidate-photo-wrap"><img src="${photoSource(person.photo)}" alt="Foto de ${escapeHtml(person.name)}" loading="eager" fetchpriority="high" decoding="sync" /><span class="candidate-check">✓</span></span>
+            <span class="candidate-photo-wrap"><img src="${photoSource(person.photo)}" alt="Foto de ${escapeHtml(person.name)}" loading="eager" fetchpriority="auto" decoding="async" /><span class="candidate-check">✓</span></span>
             <span class="candidate-name${personClass(person)}">${escapeHtml(displayName(person))}</span>
             <span class="vote-overlay">VOTE</span>
           </button>`;
@@ -385,7 +385,6 @@ async function hydrateVotingData() {
     const data = await loadVotingData();
     employees = data.employees;
     departments = data.departments;
-    await preloadEmployeePhotos(employees);
     state.dataStatus = employees.length && departments.length ? 'pronto' : 'erro';
   } catch (error) {
     console.error('Falha ao carregar dados do Supabase:', error);
@@ -395,35 +394,38 @@ async function hydrateVotingData() {
 }
 
 function preloadEmployeePhotos(people) {
-  const photoPromises = people
+  const sources = people
     .map((person) => person.photo)
     .filter(Boolean)
     .filter((source, index, sources) => sources.indexOf(source) === index)
-    .filter((source) => !preloadedPhotos.has(source))
-    .map((source) => fetch(source, { mode: 'cors', cache: 'force-cache' })
-      .then((response) => response.ok ? response.blob() : null)
-      .then((blob) => new Promise((resolve) => {
-        const localSource = blob ? URL.createObjectURL(blob) : source;
-        preloadedPhotos.set(source, localSource);
+    .filter((source) => !preloadedPhotos.has(source));
+  if (!sources.length) return Promise.resolve();
+
+  let cursor = 0;
+  const deadline = Date.now() + 8000;
+  const worker = async () => {
+    while (cursor < sources.length && Date.now() < deadline) {
+      const source = sources[cursor];
+      cursor += 1;
+      await new Promise((resolve) => {
         const image = new Image();
         let settled = false;
         const finish = () => {
           if (settled) return;
           settled = true;
+          preloadedPhotos.add(source);
           resolve();
         };
-        image.onload = () => {
-          if (typeof image.decode === 'function') image.decode().catch(() => {}).finally(finish);
-          else finish();
-        };
+        image.onload = finish;
         image.onerror = finish;
-        image.src = localSource;
-        window.setTimeout(finish, 8000);
-      }))
-      .catch(() => {
-        preloadedPhotos.set(source, source);
-      }));
-  return Promise.all(photoPromises);
+        image.decoding = 'async';
+        image.src = source;
+        window.setTimeout(finish, 2500);
+      });
+    }
+  };
+
+  return Promise.all(Array.from({ length: Math.min(6, sources.length) }, worker));
 }
 
 function render() {
