@@ -129,7 +129,7 @@ function renderHome() {
     <div class="home-inner">
       <button class="logo-trigger" data-action="admin-logo" aria-label="Logo do Prêmio Fanem">${logoMarkup('home-logo', 'logo1.png')}</button>
       <h1>Vote agora nos colaboradores!</h1>
-      <p class="home-lead">Selecione os melhores colaboradores para 5 categorias distintas até o dia <strong>11/11.</strong></p>
+      <p class="home-lead">Selecione os melhores colaboradores para 5 categorias distintas até o dia <strong>11/12.</strong></p>
       <button class="button button-primary home-cta" data-action="start" ${state.dataStatus === 'pronto' ? '' : 'disabled'}>${state.dataStatus === 'erro' ? 'TENTE NOVAMENTE' : 'VOTE AGORA'}</button>
       ${state.dataStatus === 'carregando' ? '<p class="data-loading">Carregando colaboradores...</p>' : ''}
       ${state.dataStatus === 'erro' ? '<p class="data-loading">Não foi possível carregar os colaboradores. Atualize a página.</p>' : ''}
@@ -147,7 +147,7 @@ function renderAdminGate() {
       <h2 id="admin-gate-title">Acesso do administrador</h2>
       <p>Insira a senha para visualizar os dados da premiação.</p>
       <label class="admin-password-field" for="admin-password">Senha</label>
-      <input id="admin-password" class="admin-password-input" data-field="adminPassword" type="password" inputmode="numeric" autocomplete="off" value="${escapeHtml(state.adminPassword)}" autofocus />
+      <input id="admin-password" class="admin-password-input" data-field="adminPassword" type="password" autocomplete="off" value="${escapeHtml(state.adminPassword)}" autofocus />
       ${state.adminNotice ? `<p class="form-notice" role="alert">${escapeHtml(state.adminNotice)}</p>` : ''}
       <div class="modal-actions">
         <button class="button button-muted" data-action="close-admin-gate">VOLTAR</button>
@@ -562,7 +562,7 @@ app.addEventListener('click', (event) => {
     render();
   }
   if (action === 'confirm-admin') {
-    if (state.adminPassword !== '123456') {
+    if (state.adminPassword !== 'pr3m1ioF@NEM2026') {
       state.adminNotice = 'Senha incorreta.';
       render();
       return;
